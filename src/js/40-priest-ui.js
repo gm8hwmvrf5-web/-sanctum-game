@@ -10,14 +10,6 @@
     return carouselState.get(key);
   }
   function clampIndex(i,n){return n?Math.max(0,Math.min(n-1,i||0)):0}
-  function selectIndex(index,rerender=true){
-    if(!S?.started||!S.players?.length)return;
-    const hand=S.players[S.current]?.hand||[],st=stateForPlayer();
-    if(!hand.length){st.index=0;st.cardId=null;return}
-    st.index=((index%hand.length)+hand.length)%hand.length;
-    st.cardId=hand[st.index]?.id||null;
-    if(rerender)renderPlayer();
-  }
   function selectedIndex(hand){
     const st=stateForPlayer();
     // Empowering can request a one-time hand focus. Putting that card at the
@@ -43,36 +35,64 @@
     const hand=S.players[S.current]?.hand||[];
     const cards=[...handEl.children].filter(el=>el.classList?.contains('card'));
     if(!cards.length)return;
-    const idx=selectedIndex(hand),n=cards.length;
+    // Keep a reference to the rendered seat, including a remote player's
+    // read-only turn. Rotating the hand must not rebuild the Priest panel.
+    const state=stateForPlayer(),n=cards.length;
+    let idx=selectedIndex(hand);
     handEl.classList.add('carouselTrack');
-    cards.forEach((card,i)=>{
-      card.classList.add('carouselCard');
-      card.classList.remove('is-left','is-center','is-right');
-      card.hidden=true;
-      card.removeAttribute('data-carousel-side');
-      card.setAttribute('aria-hidden','true');
-      card.onclick=null;
-      if(i===idx){
-        card.hidden=false;card.classList.add('is-center');card.setAttribute('aria-hidden','false');
-      }
-    });
-    if(n>1){
-      const left=(idx-1+n)%n,right=(idx+1)%n;
-      if(left!==idx){
-        const c=cards[left];c.hidden=false;c.classList.add('is-left');c.setAttribute('aria-hidden','false');c.dataset.carouselSide=String(left);c.onclick=e=>{if(e.target.closest('button'))return;selectIndex(left)};
-      }
-      if(right!==idx&&right!==left){
-        const c=cards[right];c.hidden=false;c.classList.add('is-right');c.setAttribute('aria-hidden','false');c.dataset.carouselSide=String(right);c.onclick=e=>{if(e.target.closest('button'))return;selectIndex(right)};
-      }else if(n===2){
-        const c=cards[left];c.classList.remove('is-left');c.classList.add('is-right');
-      }
-    }
-    const wrap=document.createElement('div');wrap.className='handCarousel';wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label','Priest hand carousel');
+    cards.forEach(card=>card.classList.add('carouselCard'));
+    const wrap=document.createElement('div');
+    wrap.className='handCarousel twoFrontMode fourVisibleMode';
+    wrap.tabIndex=0;
+    wrap.setAttribute('role','region');
+    wrap.setAttribute('aria-label','Priest hand carousel');
     handEl.parentNode.insertBefore(wrap,handEl);wrap.appendChild(handEl);
     const prev=document.createElement('button');prev.type='button';prev.className='btn carouselNav carouselPrev';prev.setAttribute('aria-label','Previous Priest card');prev.textContent='‹';prev.disabled=n<2;
     const next=document.createElement('button');next.type='button';next.className='btn carouselNav carouselNext';next.setAttribute('aria-label','Next Priest card');next.textContent='›';next.disabled=n<2;
     wrap.insertBefore(prev,handEl);wrap.appendChild(next);
-    const meta=document.createElement('div');meta.className='carouselMeta';meta.innerHTML=`<span class="carouselCount"><b>${idx+1}</b> / ${n}</span><span class="carouselHint">Tap a side card or use ← →</span>`;wrap.appendChild(meta);
+    const meta=document.createElement('div');
+    meta.className='carouselMeta';
+    meta.innerHTML='<span class="carouselCount" aria-live="polite"></span><span class="carouselHint"></span>';
+    meta.lastElementChild.textContent=n>2?'Use ‹ › or tap a rear card to rotate':'Use ‹ › to rotate cards';
+    wrap.appendChild(meta);
+    const slots=[];
+    function selectIndex(index){
+      idx=(index+n)%n;
+      state.index=idx;
+      state.cardId=hand[idx]?.id||null;
+      const right=(idx+1)%n;
+      cards.forEach((card,i)=>{
+        const slot=i===idx?'is-center':i===right?'is-right':
+          i===(idx+n-1)%n?'is-back-left':i===(idx+2)%n?'is-back-right':null;
+        if(slots[i]===slot)return;
+        if(slots[i])card.classList.remove(slots[i]);
+        slots[i]=slot;
+        const front=i===idx||i===right;
+        card.hidden=!slot;
+        card.setAttribute('aria-hidden',String(!front));
+        card.onclick=null;
+        if(!slot)return;
+        card.classList.add(slot);
+        const actions=card.querySelector('.actions');
+        actions?.toggleAttribute('inert',!front);
+        if(!front){
+          card.onclick=()=>selectIndex(slot==='is-back-left'?idx-1:idx+1);
+          return;
+        }
+        // Make long descriptions scroll independently of Play and Discard.
+        const body=actions?.parentElement;
+        if(body&&!body.querySelector('.cardDescription')){
+          const copy=document.createElement('div');
+          copy.className='cardDescription';
+          while(body.firstChild!==actions)copy.appendChild(body.firstChild);
+          body.prepend(copy);
+        }
+      });
+      const range=n>1?`${idx+1} &amp; ${right+1}`:String(idx+1);
+      meta.firstElementChild.innerHTML=`<b>${range}</b> / ${n}`;
+      wrap.dispatchEvent(new Event('sanctumhandchange',{bubbles:true}));
+    }
+    selectIndex(idx);
     prev.onclick=()=>selectIndex(idx-1);next.onclick=()=>selectIndex(idx+1);
     wrap.onkeydown=e=>{
       if(e.target.closest('button,input,select,textarea'))return;
@@ -80,6 +100,7 @@
       else if(e.key==='ArrowRight'){e.preventDefault();selectIndex(idx+1)}
     };
     let startX=null;
+    wrap.onpointercancel=()=>{startX=null};
     wrap.onpointerdown=e=>{if(e.target.closest('button'))return;startX=e.clientX};
     wrap.onpointerup=e=>{if(startX===null)return;const dx=e.clientX-startX;startX=null;if(Math.abs(dx)<38)return;selectIndex(idx+(dx<0?1:-1))};
   }
@@ -106,288 +127,25 @@
 })();
 
 
-/* source: moveRelicXpBelowRitualsScript */
+// Reuse this badge when the player rotates their hand. The Relics button
+// attaches next to it before the full encounter HUD refreshes.
 (()=>{
   'use strict';
-  const priest=document.querySelector('#handPanel .handCharacterPriest');
-  const ritualPanel=document.getElementById('ritualPanel');
-  const meter=document.getElementById('relicXpMeterStat');
-  if(priest&&ritualPanel&&meter){
-    meter.classList.add('priestRelicXpMeter');
-    ritualPanel.insertAdjacentElement('afterend',meter);
-  }
-})();
-
-
-/* source: twoFrontCardHandPatchScript */
-(()=>{
-  'use strict';
-  function applyTwoFrontCards(){
-    const wrap=document.querySelector('#handContent .handCarousel');
-    const track=wrap?.querySelector('.hand.carouselTrack');
-    if(!wrap||!track)return;
-    wrap.classList.add('twoFrontMode');
-    const cards=[...track.children].filter(el=>el.classList?.contains('carouselCard'));
-    const center=cards.findIndex(c=>c.classList.contains('is-center'));
-    const n=cards.length;
-    if(center<0||!n)return;
-    // The existing carousel already exposes the next card as is-right. Keep both front cards fully interactive.
-    const right=cards.findIndex(c=>c.classList.contains('is-right'));
-    const meta=wrap.querySelector('.carouselMeta');
-    if(meta){
-      const count=meta.querySelector('.carouselCount');
-      if(count){
-        const second=right>=0?right:center;
-        count.innerHTML=n>1?`<b>${center+1} &amp; ${second+1}</b> / ${n}`:`<b>${center+1}</b> / ${n}`;
-      }
-      const hint=meta.querySelector('.carouselHint');
-      if(hint)hint.textContent='Use ‹ › to rotate cards';
-    }
-  }
-  const previousRenderPlayer=renderPlayer;
-  renderPlayer=function(){const out=previousRenderPlayer();applyTwoFrontCards();return out};
-  if(S?.started)applyTwoFrontCards();
-  document.title='Sanctum of the Damned — Two-Card Hand Edition';
-})();
-
-
-/* source: fourVisibleTwoFrontPatchScript */
-(()=>{
-  'use strict';
-  function applyFourVisibleHand(){
-    const wrap=document.querySelector('#handContent .handCarousel');
-    const track=wrap?.querySelector('.hand.carouselTrack');
-    if(!wrap||!track)return;
-    wrap.classList.add('fourVisibleMode');
-    const cards=[...track.children].filter(el=>el.classList?.contains('carouselCard'));
-    const n=cards.length;
-    if(!n)return;
-    cards.forEach(c=>c.classList.remove('is-back-left','is-back-right'));
-    const center=cards.findIndex(c=>c.classList.contains('is-center'));
-    if(center<0)return;
-    const frontRight=(center+1)%n;
-    const backLeft=(center-1+n)%n;
-    const backRight=(center+2)%n;
-
-    // Ensure the two front cards are the current card and the following card.
-    if(n>1){
-      cards[frontRight].hidden=false;
-      cards[frontRight].setAttribute('aria-hidden','false');
-      cards[frontRight].classList.remove('is-left');
-      cards[frontRight].classList.add('is-right');
-    }
-
-    // Add one preview card behind each side when distinct cards are available.
-    if(n>2 && backLeft!==center && backLeft!==frontRight){
-      const c=cards[backLeft];
-      c.hidden=false;c.setAttribute('aria-hidden','false');
-      c.classList.remove('is-left','is-right');c.classList.add('is-back-left');
-      c.onclick=e=>{if(e.target.closest('button'))return;const prev=wrap.querySelector('.carouselPrev');prev?.click();};
-    }
-    if(n>3 && backRight!==center && backRight!==frontRight && backRight!==backLeft){
-      const c=cards[backRight];
-      c.hidden=false;c.setAttribute('aria-hidden','false');
-      c.classList.remove('is-left','is-right');c.classList.add('is-back-right');
-      c.onclick=e=>{if(e.target.closest('button'))return;const next=wrap.querySelector('.carouselNext');next?.click();};
-    }
-
-    const meta=wrap.querySelector('.carouselMeta');
-    if(meta){
-      const count=meta.querySelector('.carouselCount');
-      if(count)count.innerHTML=n>1?`<b>${center+1} &amp; ${frontRight+1}</b> / ${n}`:`<b>${center+1}</b> / ${n}`;
-      const hint=meta.querySelector('.carouselHint');
-      if(hint)hint.textContent=n>2?'Use ‹ › or tap a rear card to rotate':'Use ‹ › to rotate cards';
-    }
-  }
-  const priorRenderPlayer=renderPlayer;
-  renderPlayer=function(){const out=priorRenderPlayer();applyFourVisibleHand();return out};
-  if(S?.started)applyFourVisibleHand();
-  document.title='Sanctum of the Damned — Four-Card Fan Hand';
-})();
-
-
-/* source: priestActionLeftFontPatchScript */
-(()=>{
-  'use strict';
-  function ensureActionRail(){
-    const stage=document.querySelector('#handPanel .handCharacterStage');
-    const priest=document.querySelector('#handPanel .handCharacterPriest');
-    if(!stage||!priest)return null;
-    let rail=stage.querySelector('.priestActionRail');
-    if(!rail){
-      rail=document.createElement('div');
-      rail.className='priestActionRail';
-      rail.setAttribute('aria-label','Turn actions');
-      stage.insertBefore(rail,priest);
-    }
-    return rail;
-  }
-  function moveTurnActionsLeft(){
-    const rail=ensureActionRail();
-    const priest=document.querySelector('#handPanel .handCharacterPriest');
-    if(!rail||!priest)return;
-    const basic=priest.querySelector('#basicBtn');
-    const end=priest.querySelector('#endBtn');
-    if(basic&&basic.parentElement!==rail)rail.appendChild(basic);
-    if(end&&end.parentElement!==rail)rail.appendChild(end);
-  }
-  const priorRenderPlayer=renderPlayer;
+  const badge=document.createElement('span');
+  badge.id='actionCinderBadge';
+  badge.className='badge cinderActionBadge';
+  badge.innerHTML='Cinders: <b id="actionCinders">0</b>';
+  const previous=renderPlayer;
   renderPlayer=function(){
-    const out=priorRenderPlayer();
-    moveTurnActionsLeft();
-    return out;
+    const result=previous.apply(this,arguments);
+    const tracker=document.querySelector('#ritualContent .ritualTracker');
+    if(tracker){
+      badge.firstElementChild.textContent=String(Math.max(0,Number(S?.rogue?.cindersRun)||0));
+      tracker.appendChild(badge);
+    }
+    return result;
   };
-  if(S?.started)moveTurnActionsLeft();
-  document.title='Sanctum of the Damned — Left Action Rail Edition';
 })();
-
-
-/* source: priestTopActionButtonsFixScript */
-(()=>{
-  'use strict';
-  function placePriestActions(){
-    const priest=document.querySelector('#handPanel .handCharacterPriest');
-    const ritualMain=priest?.querySelector('#ritualContent');
-    const rituals=ritualMain?.querySelector('.rituals');
-    const tracker=ritualMain?.querySelector('.ritualTracker');
-    if(!priest||!ritualMain||!rituals)return;
-
-    let top=ritualMain.querySelector('.priestActionTop');
-    if(!top){
-      top=document.createElement('div');
-      top.className='priestActionTop';
-      top.setAttribute('aria-label','Turn actions');
-    }
-
-    const basic=document.getElementById('basicBtn');
-    const end=document.getElementById('endBtn');
-    if(basic)top.appendChild(basic);
-    if(end)top.appendChild(end);
-
-    // Position the two action buttons immediately above the Ritual cards.
-    ritualMain.insertBefore(top,rituals);
-
-    // The old action rail is intentionally empty/hidden now.
-    const oldRail=document.querySelector('#handPanel .priestActionRail');
-    if(oldRail){
-      const cinder=oldRail.querySelector('#actionCinderBadge');
-      if(cinder&&tracker)tracker.insertBefore(cinder,tracker.querySelector('.playerTurnTag')||null);
-    }
-
-    // Keep the Cinder counter with the other Priest counters, never in the action row.
-    const cinder=document.getElementById('actionCinderBadge');
-    if(cinder&&tracker&&cinder.parentElement!==tracker){
-      tracker.insertBefore(cinder,tracker.querySelector('.playerTurnTag')||null);
-    }
-  }
-
-  const priorRenderPlayer=renderPlayer;
-  renderPlayer=function(){
-    const out=priorRenderPlayer();
-    placePriestActions();
-    return out;
-  };
-
-  // rogueliteRenderHud can create/move the Cinder badge after renderPlayer, so normalize after it too.
-  if(typeof rogueliteRenderHud==='function'){
-    const priorRogueHud=rogueliteRenderHud;
-    rogueliteRenderHud=function(){
-      const out=priorRogueHud();
-      placePriestActions();
-      return out;
-    };
-  }
-
-  if(S?.started)placePriestActions();
-  document.title='Sanctum of the Damned — Priest Top Actions';
-})();
-
-
-/* source: priestHeaderXpRelicsReflowScript */
-(()=>{
-  'use strict';
-  function normalizePriestHeaderAndRelics(){
-    const priest=document.querySelector('#handPanel .handCharacterPriest');
-    const ritualPanel=document.getElementById('ritualPanel');
-    const ritualMain=ritualPanel?.querySelector('#ritualContent');
-    const tracker=ritualMain?.querySelector('.ritualTracker');
-    if(!priest||!ritualPanel||!ritualMain||!tracker)return;
-
-    // Build a dedicated Priest-side strip directly above the Priest UI.
-    let stack=priest.querySelector('.priestRelicTopStack');
-    if(!stack){
-      stack=document.createElement('div');
-      stack.className='priestRelicTopStack';
-      stack.setAttribute('aria-label','Relic progression and active Relics');
-      priest.insertBefore(stack,ritualPanel);
-    }
-
-    const xp=document.getElementById('relicXpMeterStat');
-    if(xp&&xp.parentElement!==stack)stack.appendChild(xp);
-
-    // renderPlayer rebuilds the card-side Relic summary each render. Move the fresh
-    // copy into this Priest-side stack, replacing the previous summary cleanly.
-    const freshSummary=document.querySelector('#handContent > .relicSummary');
-    const oldSummary=stack.querySelector('.relicSummary');
-    if(freshSummary){
-      if(oldSummary&&oldSummary!==freshSummary)oldSummary.remove();
-      stack.appendChild(freshSummary);
-    }
-
-    // Older layout patches may temporarily place the turn buttons in the hidden
-    // action container. Do NOT clear that container before moving the live buttons,
-    // or the controls are deleted from the DOM.
-    const oldTop=ritualMain.querySelector('.priestActionTop');
-
-    const basic=document.getElementById('basicBtn');
-    const end=document.getElementById('endBtn');
-    const player=tracker.querySelector('.playerTurnTag');
-    const cinder=document.getElementById('actionCinderBadge');
-
-    // Place Basic Attack and End Turn immediately after the Demon Blood badge.
-    // This keeps the two turn controls at the left side of the Priest stats bar.
-    const demonBloodBadge=tracker.querySelector('.badge');
-    if(basic){
-      if(demonBloodBadge)demonBloodBadge.insertAdjacentElement('afterend',basic);
-      else tracker.prepend(basic);
-    }
-    if(end){
-      if(basic&&basic.parentElement===tracker)basic.insertAdjacentElement('afterend',end);
-      else if(demonBloodBadge)demonBloodBadge.insertAdjacentElement('afterend',end);
-      else tracker.prepend(end);
-    }
-
-    // The old action container stays empty/hidden after its live controls are moved.
-    if(oldTop){[...oldTop.children].forEach(el=>{if(el!==basic&&el!==end)el.remove()});}
-
-    // Keep the player label after the stat/action cluster; Cinders remains physically last.
-    if(player&&player.parentElement===tracker)tracker.appendChild(player);
-    if(cinder){
-      if(cinder.parentElement!==tracker)tracker.appendChild(cinder);
-      else tracker.appendChild(cinder); // re-appending guarantees it is physically last
-    }
-  }
-
-  const priorRenderPlayer=renderPlayer;
-  renderPlayer=function(){
-    const out=priorRenderPlayer();
-    normalizePriestHeaderAndRelics();
-    return out;
-  };
-
-  if(typeof rogueliteRenderHud==='function'){
-    const priorRogueHud=rogueliteRenderHud;
-    rogueliteRenderHud=function(){
-      const out=priorRogueHud();
-      normalizePriestHeaderAndRelics();
-      return out;
-    };
-  }
-
-  if(S?.started)normalizePriestHeaderAndRelics();
-  document.title='Sanctum of the Damned — Priest Header & Relic Strip';
-})();
-
 
 /* source: legacyCloseHeaderOrderCenteredHandScript */
 (()=>{
@@ -423,50 +181,6 @@
     btn.onclick=closeLegacySafely;
   }
 
-  function arrangePriestHeader(){
-    const tracker=document.querySelector('#handPanel .handCharacterPriest .ritualTracker');
-    if(!tracker)return;
-    const basic=document.getElementById('basicBtn');
-    const end=document.getElementById('endBtn');
-    const cinder=document.getElementById('actionCinderBadge');
-    // Demon Blood is the first ordinary badge in the original Priest tracker.
-    const demonBlood=[...tracker.querySelectorAll(':scope > .badge')].find(el=>!el.id&&/Demon Blood/i.test(el.textContent||''));
-
-    if(basic)tracker.insertBefore(basic,tracker.firstChild);
-    if(end){
-      if(basic&&basic.parentElement===tracker)basic.insertAdjacentElement('afterend',end);
-      else tracker.insertBefore(end,tracker.firstChild);
-    }
-    if(demonBlood){
-      if(end&&end.parentElement===tracker)end.insertAdjacentElement('afterend',demonBlood);
-      else if(basic&&basic.parentElement===tracker)basic.insertAdjacentElement('afterend',demonBlood);
-    }
-    // Consecrate is the next Priest action after End Turn, before Wardcraft.
-    const consecrate=document.getElementById('consecrateBtn');
-    if(consecrate&&end&&end.parentElement===tracker)
-      end.insertAdjacentElement('afterend',consecrate);
-    // Cinders is physically last so it stays pinned to the far right by existing CSS.
-    if(cinder&&cinder.parentElement===tracker)tracker.appendChild(cinder);
-  }
-
-  const priorPlayerRender=renderPlayer;
-  renderPlayer=function(){
-    const out=priorPlayerRender();
-    arrangePriestHeader();
-    ensureLegacyDismiss();
-    return out;
-  };
-
-  if(typeof rogueliteRenderHud==='function'){
-    const priorHud=rogueliteRenderHud;
-    rogueliteRenderHud=function(){
-      const out=priorHud();
-      arrangePriestHeader();
-      ensureLegacyDismiss();
-      return out;
-    };
-  }
-
   if(typeof rogueliteOpenLegacy==='function'){
     const priorOpen=rogueliteOpenLegacy;
     rogueliteOpenLegacy=function(forceCheckpoint=false){
@@ -477,36 +191,8 @@
   }
 
   ensureLegacyDismiss();
-  if(S?.started)arrangePriestHeader();
-  document.title='Sanctum of the Damned — Empowered Card Auto-Front';
+  document.title='Sanctum of the Damned';
 })();
-
-
-/* source: horizontalXpSafetyPatch */
-(()=>{
-  'use strict';
-  function syncHorizontalRelicXp(){
-    const meter=document.getElementById('relicXpMeterStat');
-    const fill=document.getElementById('relicXpMeterFill');
-    if(!meter||!fill)return;
-    const now=Math.max(0,Number(meter.getAttribute('aria-valuenow'))||0);
-    const need=Math.max(1,Number(meter.getAttribute('aria-valuemax'))||35);
-    const pct=Math.max(0,Math.min(100,(now/need)*100));
-    fill.style.height='100%';
-    fill.style.width=`${pct}%`;
-  }
-  if(typeof rogueliteRenderHud==='function'){
-    const prior=rogueliteRenderHud;
-    rogueliteRenderHud=function(){const out=prior();syncHorizontalRelicXp();return out;};
-  }
-  if(typeof renderPlayer==='function'){
-    const priorPlayer=renderPlayer;
-    renderPlayer=function(){const out=priorPlayer();syncHorizontalRelicXp();return out;};
-  }
-  if(S?.started)syncHorizontalRelicXp();
-  document.title='Sanctum of the Damned — Horizontal Relic XP & Blood Gauge';
-})();
-
 
 /* source: tabMenuOnlyScript */
 (()=>{

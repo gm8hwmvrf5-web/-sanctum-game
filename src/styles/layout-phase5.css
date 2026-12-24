@@ -84,10 +84,6 @@
     font:700 10px Georgia,serif!important;letter-spacing:.08em!important;
     pointer-events:auto!important;
   }
-  /* Hide the old duplicate Menu button inside the Ritual control strip. */
-  .app.layoutPhase5 #handPanel .ritualTracker #iphonePauseMenuBtn{
-    display:none!important;
-  }
   .app.layoutPhase5 #layoutRoomNav{
     top:44px!important;left:50%!important;
     width:max-content!important;max-width:calc(100vw - 206px)!important;
@@ -134,12 +130,6 @@
   }
   .app.layoutPhase5 #topStatusBar.stats.compactRunStats > #altarStatBox.altarMeterStat{
     right:max(4px,env(safe-area-inset-right))!important;
-  }
-  .app.layoutPhase5 #layoutEncounterLabel{
-    top:84px!important;max-width:43vw!important;
-  }
-  .app.layoutPhase5 #layoutEncounterSubtitle{
-    font-size:8.5px!important;line-height:1.2!important;
   }
   .app.layoutPhase5 #layoutPassagePlaque{
     top:84px!important;width:clamp(80px,13vw,112px)!important;
@@ -224,12 +214,6 @@
   }
   .app.layoutPhase5 #boardSection #bossArea .bossStatLine{
     flex-wrap:wrap!important;line-height:1.2!important;font-size:9px!important;
-  }
-  .app.layoutPhase5 #layoutThirdPersonActor{
-    left:44%!important;bottom:calc(var(--p5-front-height) - 18px)!important;
-    width:clamp(72px,12vw,105px)!important;
-    height:clamp(105px,27dvh,142px)!important;
-    opacity:.82!important;pointer-events:none!important;
   }
   /* Rituals stay left and independently scroll; never shrink the entire UI. */
   .app.layoutPhase5 #handPanel .handCharacterPriest{
@@ -481,9 +465,6 @@
     font-size:11px!important;
     background:rgba(20,16,20,.93)!important;
   }
-  .app.layoutPhase5 #layoutEncounterLabel{
-    top:110px!important;left:50%!important;max-width:62vw!important;
-  }
   .app.layoutPhase5 #layoutPassagePlaque{
     top:158px!important;right:7px!important;width:120px!important;
     max-width:31vw!important;
@@ -525,10 +506,6 @@
   }
   .app.layoutPhase5 #boardSection .demon .demonArtWrap{
     height:78px!important;min-height:78px!important;
-  }
-  .app.layoutPhase5 #layoutThirdPersonActor{
-    bottom:64px!important;left:45%!important;
-    width:112px!important;height:162px!important;opacity:.75!important;
   }
   body > .app.layoutPhase5 > #handPanel.panel{
     position:absolute!important;inset:auto!important;
@@ -621,9 +598,6 @@
   }
   .app.layoutPhase5 #handPanel .handCharacterPriest .rituals > .ritual [data-rit]{
     min-height:42px!important;font-size:12px!important;
-  }
-  .app.layoutPhase5 #handPanel .ritualTracker #iphonePauseMenuBtn{
-    display:none!important;
   }
   .app.layoutPhase5 #altarGuardStatus:not([hidden]){bottom:auto!important;top:339px!important;}
 }

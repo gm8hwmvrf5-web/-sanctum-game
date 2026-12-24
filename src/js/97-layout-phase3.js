@@ -126,16 +126,8 @@
    }
   }
  }
- // Route -> floor transition is invoked on the authoritative choice owner.
- // Applying discoveries HERE makes the same S snapshot available to the remote
- // players, without inserting an extra asynchronous vote or choice screen.
- if(typeof rogueliteEnterCurrentFloor==='function'){
-  const priorEnter=rogueliteEnterCurrentFloor;
-  rogueliteEnterCurrentFloor=function(){
-   discoverAtCurrentFloor();
-   return priorEnter.apply(this,arguments);
-  };
- }
+ // Called by the route owner only, never by a passive HUD redraw.
+ window.__sanctumDiscoverRituals=discoverAtCurrentFloor;
  // A saved game from an earlier stable build has no progression marker, so
  // its preexisting full Ritual set is deliberately preserved.
  if(typeof renderPlayer==='function'){

@@ -62,55 +62,25 @@
     });
     board.dataset.focusedRoom=names[index].toLowerCase();
   }
-  // Use the existing game-owned Relic XP meter, never a duplicated counter.
-  // Older Priest rendering patches relocate this element after each redraw.
-  function keepRelicXpAtTop(){
-    const meter=document.getElementById('relicXpMeterStat');
-    if(meter&&meter.parentElement!==status){
-      status.insertBefore(meter,document.getElementById('turnTimerStat')||null);
-    }
-  }
+  // The engine renders all five rooms together. Update only changed badges,
+  // including enemies outside the currently selected room.
+  const badges=tabs.map(tab=>tab.querySelector('.roomCount'));
   function updateRoomCounts(){
-    rooms.forEach((room,i)=>{
-      const amount=i===4
-        ?(room.querySelector('#bossArea .bossCard, #bossArea .boss, #bossArea .demon')?1:0)
-        :room.querySelectorAll('.demons .demon').length;
-      const count=tabs[i].querySelector('.roomCount');
-      count.textContent=String(amount);
-      tabs[i].setAttribute('aria-label',names[i]+', '+amount+' '+(amount===1?'enemy':'enemies')+', inspect room');
+    const active=typeof S!=='undefined'&&S?.started;
+    tabs.forEach((tab,i)=>{
+      const amount=!active?0:i===4?Number(!!S.bossRevealed&&S.boss?.cur>0):(S.rooms?.[i]?.length||0);
+      if(badges[i].textContent===String(amount))return;
+      badges[i].textContent=String(amount);
+      tab.classList.toggle('occupied',amount>0);
+      tab.setAttribute('aria-label',names[i]+', '+amount+' '+(amount===1?'enemy':'enemies')+', inspect room');
     });
   }
-  let scheduled=false;
-  function scheduleCounts(){
-    if(scheduled)return;
-    scheduled=true;
-    requestAnimationFrame(()=>{scheduled=false;updateRoomCounts();});
-  }
-  if(typeof renderBoard==='function'){
-    const previous=renderBoard;
-    renderBoard=function(){
-      const result=previous.apply(this,arguments);
-      scheduleCounts();
-      return result;
-    };
-  }
-  if(typeof renderPlayer==='function'){
-    const previous=renderPlayer;
-    renderPlayer=function(){
-      const result=previous.apply(this,arguments);
-      keepRelicXpAtTop();
-      return result;
-    };
-  }
-  if(typeof rogueliteRenderHud==='function'){
-    const previous=rogueliteRenderHud;
-    rogueliteRenderHud=function(){
-      const result=previous.apply(this,arguments);
-      keepRelicXpAtTop();
-      return result;
-    };
-  }
+  const previous=render;
+  render=function(){
+    const result=previous.apply(this,arguments);
+    updateRoomCounts();
+    return result;
+  };
   focus(0);
-  keepRelicXpAtTop();
   updateRoomCounts();
 })();

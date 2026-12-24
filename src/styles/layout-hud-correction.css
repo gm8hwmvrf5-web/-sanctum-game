@@ -1,15 +1,17 @@
-/* Sanctum Layout Redesign — user-requested HUD correction.
-   One screen of live game controls, no third-person priest. Original art and
-   all current engine IDs remain authoritative. Loaded AFTER Phase 1–5 CSS.
-*/
-
-/* Never show the former 3D actor even if an older cached script runs. */
-body > .app.layoutHudCorrected #layoutThirdPersonActor,
-body > .app.layoutHudCorrected .layoutThirdPersonActor,
-body > .app.layoutHudCorrected .layoutActorIdentity{
-  display:none!important;visibility:hidden!important;
+/* Final HUD placement. The center column shares its height between the
+   selected room and the hand. Only the side panels scroll independently. */
+body > .app.layoutHudCorrected{
+  --left:max(10px,env(safe-area-inset-left));
+  --right:max(10px,env(safe-area-inset-right));
+  --foot:max(9px,env(safe-area-inset-bottom));
+  --rail:clamp(176px,21vw,270px);
+  --side:clamp(142px,16vw,212px);
+  --hand-h:clamp(194px,35dvh,305px);
+  --nav-y:66px;
+  --arena-y:123px;
+  --hand-bottom:calc(var(--foot) + 6px);
+  --gap:12px;
 }
-
 /* HUD shell owns the full room. Do not inherit a grid flow or translated HUD. */
 body > .app.layoutHudCorrected > #topStatusBar.stats.compactRunStats{
   position:absolute!important;top:0!important;bottom:0!important;
@@ -21,7 +23,7 @@ body > .app.layoutHudCorrected > #topStatusBar.stats.compactRunStats{
   z-index:16!important;
 }
 body > .app.layoutHudCorrected > #topStatusBar.stats.compactRunStats > .stat{
-  position:absolute!important;float:none!important;
+  position:absolute!important;
   margin:0!important;box-sizing:border-box!important;
   pointer-events:auto!important;
 }
@@ -50,9 +52,7 @@ body > .app.layoutHudCorrected > #topStatusBar.stats.compactRunStats > #turnTime
   height:47px!important;transform:none!important;
 }
 body > .app.layoutHudCorrected > #topStatusBar.stats.compactRunStats > #defeatCounterStat{
-  top:65px!important;bottom:auto!important;
-  left:max(9px,env(safe-area-inset-left))!important;right:auto!important;
-  width:140px!important;height:42px!important;transform:none!important;
+  bottom:auto!important;height:42px!important;transform:none!important;
 }
 /* MANA — BOTTOM LEFT */
 body > .app.layoutHudCorrected > #topStatusBar.stats.compactRunStats > #manaStatBox.manaMeterStat{
@@ -74,37 +74,121 @@ body > .app.layoutHudCorrected > #topStatusBar.stats.compactRunStats > #altarSta
   height:59px!important;min-height:59px!important;max-height:59px!important;
   z-index:5!important;
 }
-/* Cards belong to the middle of the screen, not inside a priest model.
-   The center stays free of overlapping side UI. */
-body > .app.layoutHudCorrected #handPanel .handCharacterCards{
-  position:absolute!important;top:56%!important;bottom:auto!important;
-  left:50%!important;right:auto!important;
-  transform:translate(-50%,-48%)!important;
-  width:min(560px,50vw)!important;
-  max-width:calc(100vw - 505px)!important;
-  min-width:0!important;display:block!important;
-  pointer-events:auto!important;z-index:3!important;
-}
-body > .app.layoutHudCorrected #handContent .handCarousel.twoFrontMode.fourVisibleMode{
-  left:0!important;margin-left:auto!important;margin-right:auto!important;
-  max-width:100%!important;
-}
-/* Rituals occupy the MID-LEFT rail, blood reads ABOVE the Rituals title. */
-body > .app.layoutHudCorrected #handPanel .handCharacterPriest{
+
+body > .app.layoutHudCorrected #topStatusBar.stats.compactRunStats > #turnTimerStat,
+body > .app.layoutHudCorrected #topStatusBar.stats.compactRunStats > #defeatCounterStat{
   position:absolute!important;
-  top:51%!important;bottom:auto!important;
-  left:max(10px,env(safe-area-inset-left))!important;right:auto!important;
-  transform:translateY(-50%)!important;
-  width:clamp(192px,19vw,257px)!important;
-  max-width:24vw!important;min-width:0!important;
-  max-height:min(66vh,600px)!important;
-  overflow-y:auto!important;overflow-x:hidden!important;
-  z-index:4!important;
-  padding:9px!important;pointer-events:auto!important;
+}
+body > .app.layoutHudCorrected > #topStatusBar.stats.compactRunStats > #defeatCounterStat{
+  top:128px!important;left:auto!important;right:var(--right)!important;
+  width:var(--side)!important;
+}
+body > .app.layoutHudCorrected #layoutMobileMenuBtn{
+  display:block!important;position:absolute!important;z-index:26;
+  top:max(8px,env(safe-area-inset-top));right:calc(var(--right) + clamp(96px,12vw,152px) + 8px);
+  height:47px;min-width:84px;font:700 12px Georgia,serif;letter-spacing:.08em;
+  background:linear-gradient(#332520,#130f13);border:1px solid #b98a52;color:#ffdfa8;
+}
+body > .app.layoutHudCorrected #layoutPassagePlaque{
+  right:var(--right)!important;top:66px!important;width:var(--side)!important;
+  max-width:none!important;padding:6px!important;min-height:50px;
+}
+body > .app.layoutHudCorrected #layoutPassagePlaque strong{font-size:clamp(10px,1vw,13px)}
+body > .app.layoutHudCorrected #rogueHud.rogueHudCompact{
+  position:absolute!important;z-index:18;top:178px;right:var(--right);
+  width:var(--side)!important;height:auto!important;max-height:24dvh;overflow:auto;
+  display:block!important;background:none!important;border:0!important;
+  margin:0!important;padding:0!important;box-shadow:none!important;
+}
+body > .app.layoutHudCorrected #rogueHud > :not(.sanctumLawRail){display:none!important}
+body > .app.layoutHudCorrected #rogueHud .sanctumLawChip{
+  white-space:normal;justify-content:center;width:100%;padding:6px;
+  text-align:center;font-size:12px;
+}
+body > .app.layoutHudCorrected #layoutRoomNav{
+  top:var(--nav-y)!important;
+  max-width:calc(100% - 2 * (var(--rail) + var(--left)))!important;
+}
+body > .app.layoutHudCorrected #layoutRoomNav .layoutRoomTab{
+  font-size:clamp(10px,1vw,14px);min-height:36px;
+}
+body > .app.layoutHudCorrected #layoutRoomNav .roomCount{
+  color:#a99c91;background:#342928;
+}
+body > .app.layoutHudCorrected #layoutRoomNav .occupied .roomCount{
+  background:#942d32;color:#fff1d4;box-shadow:0 0 6px #af332755;
+}
+body > .app.layoutHudCorrected #layoutRoomNav .layoutRoomTab[aria-selected=true]{
+  border-color:#efbf74;background:linear-gradient(#664429,#30201d);
+}
+body > .app.layoutHudCorrected > #boardSection.board > .room.is-focused{
+  padding:var(--arena-y) calc(var(--left) + var(--rail) + var(--gap))
+    calc(var(--hand-h) + var(--hand-bottom) + 42px)!important;
+}
+body > .app.layoutHudCorrected #boardSection .roomMeta{
+  margin:0 auto 4px!important;max-height:45px!important;
+  overflow:auto!important;text-align:center;color:#eeddbf;
+  background:#100b0cd9;border-radius:6px;
+}
+body > .app.layoutHudCorrected #boardSection .roomMeta .cap{
+  font:normal 12px/1.25 Georgia,serif!important;padding:3px 10px;
+}
+body > .app.layoutHudCorrected #boardSection :is(.demons,#bossArea){
+  min-height:0!important;flex:1 1 auto!important;flex-wrap:nowrap!important;
+  align-items:safe center!important;justify-content:safe center!important;
+  overflow:auto!important;touch-action:pan-x pan-y!important;padding:5px!important;gap:clamp(4px,1vw,14px)!important;
+}
+body > .app.layoutHudCorrected #boardSection :is(.demons,#bossArea):empty:after{
+  content:'Room clear';padding:8px 18px;border:1px solid #ba986755;
+  background:#100d11cc;color:#f1d7ab;font:small-caps 16px Georgia,serif;
+  border-radius:6px;letter-spacing:.08em;
+}
+body > .app.layoutHudCorrected #boardSection #bossArea:empty:after{content:'Boss not yet revealed'}
+body > .app.layoutHudCorrected #boardSection .demons > .demon{
+  flex:0 1 170px!important;min-width:80px!important;
+}
+body > .app.layoutHudCorrected #boardSection .demon .demonArtWrap{
+  height:clamp(53px,calc(55dvh - 260px),155px)!important;
+}
+body > .app.layoutHudCorrected #boardSection #bossArea .bossArt{
+  height:clamp(65px,calc(55dvh - 260px),200px)!important;
+}
+body > .app.layoutHudCorrected #handPanel .handCharacterCards{
+  left:50%!important;top:auto!important;bottom:var(--hand-bottom)!important;
+  transform:translateX(-50%)!important;
+  width:min(580px,calc(100% - 2 * (var(--rail) + var(--left) + var(--gap))))!important;
+  max-width:none!important;
+}
+body > .app.layoutHudCorrected #handPanel .handCharacterPriest{
+  left:var(--left)!important;top:calc(50% - 4px)!important;
+  transform:translateY(-50%)!important;width:var(--rail)!important;
+  max-width:none!important;max-height:calc(100% - 155px)!important;
+  padding:10px!important;scrollbar-width:thin;scrollbar-color:#835c38 #1f1514;
+  background:linear-gradient(135deg,#191115f7,#090810e8)!important;
 }
 body > .app.layoutHudCorrected #handPanel .handCharacterPriest > #ritualPanel{
-  display:block!important;order:1!important;width:100%!important;
-  padding:0!important;margin:0!important;
+  flex:none!important;display:block!important;order:1!important;
+  width:100%!important;padding:0!important;margin:0!important;
+}
+body > .app.layoutHudCorrected #handPanel #ritualContent .ritualTracker{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  align-items:center!important;gap:5px!important;
+}
+body > .app.layoutHudCorrected #handPanel #ritualContent .ritualTracker .trackerAction{
+  width:100%!important;min-width:0!important;max-width:none!important;min-height:34px!important;padding:4px!important;
+  font:700 11px/1.15 Georgia,serif!important;white-space:normal!important;
+}
+body > .app.layoutHudCorrected #ritualContent .ritualTracker #actionCinderBadge{
+  order:999!important;justify-self:start;margin:0!important;
+}
+body > .app.layoutHudCorrected #ritualContent .ritualTracker .playerTurnTag{
+  order:9!important;min-width:0;flex-wrap:wrap!important;overflow-wrap:anywhere;
+}
+body > .app.layoutHudCorrected #handPanel #ritualContent .rituals .ritual small{
+  font-size:11px!important;line-height:1.35!important;
+}
+body > .app.layoutHudCorrected #handPanel #ritualContent .rituals .ritual [data-rit]{
+  margin-top:5px!important;min-height:32px!important;font-size:11px!important;
 }
 body > .app.layoutHudCorrected #ritualContent .layoutBloodDock{
   order:0;
@@ -142,17 +226,64 @@ body > .app.layoutHudCorrected #handPanel .handCharacterPriest .priestRelicTopSt
 body > .app.layoutHudCorrected #handPanel .handCharacterPriest .priestRelicTopStack:empty{
   display:none!important;
 }
-/* The cards are the only player representation in the central viewport. */
-body > .app.layoutHudCorrected #layoutBattlefieldAtmosphere{
-  pointer-events:none!important;
-}
-body > .app.layoutHudCorrected #layoutEncounterLabel{
-  pointer-events:none!important;
-}
 
+/* Keep text scrollable without sliding it behind the buttons. */
+body > .app.layoutHudCorrected #handContent .handCarousel.twoFrontMode.fourVisibleMode .hand.carouselTrack > .card.carouselCard:is(.is-center,.is-right) .cardBottom{
+  display:flex!important;flex-direction:column!important;flex:1 1 auto!important;
+  min-height:0!important;overflow:hidden!important;padding-bottom:3px!important;
+}
+body > .app.layoutHudCorrected #handContent .cardDescription{
+  flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:#74462266 transparent;
+}
+body > .app.layoutHudCorrected #handContent .hand.carouselTrack .cardDescription h4{
+  white-space:nowrap!important;margin:1px 0 4px!important;
+}
+body > .app.layoutHudCorrected #handContent .handCarousel.twoFrontMode.fourVisibleMode .hand.carouselTrack > .card.carouselCard:is(.is-center,.is-right) .cardBottom .actions{
+  position:static!important;flex:none!important;margin:2px 0 0!important;
+  padding:0!important;gap:3px!important;display:flex!important;
+}
+body > .app.layoutHudCorrected #handContent .card.carouselCard .actions button{
+  flex:1 1 0!important;min-width:0!important;padding-inline:1px!important;
+}
+body > .app.layoutHudCorrected #handContent .carouselMeta{
+  width:fit-content!important;margin:0 auto!important;padding:3px 10px!important;
+  background:#0c090cdb;border-radius:12px;color:#e5c89e!important;
+}
+@media (min-width:761px), (orientation:landscape){
+  body > .app.layoutHudCorrected #handContent .handCarousel.twoFrontMode.fourVisibleMode{
+    transform:none!important;min-width:0!important;max-width:100%!important;
+    display:grid!important;grid-template-columns:36px minmax(0,1fr) 36px!important;
+    gap:5px!important;width:100%!important;
+  }
+  body > .app.layoutHudCorrected #handContent .handCarousel.twoFrontMode.fourVisibleMode .hand.carouselTrack{
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    gap:8px!important;width:100%!important;min-width:0!important;max-width:none!important;
+    height:var(--hand-h)!important;min-height:0!important;padding:0!important;
+  }
+  body > .app.layoutHudCorrected #handContent .handCarousel.twoFrontMode.fourVisibleMode .hand.carouselTrack > .card.carouselCard:is(.is-center,.is-right){
+    position:relative!important;inset:auto!important;transform:none!important;flex:0 0 auto!important;
+    width:min(45%,204px)!important;min-width:0!important;max-width:none!important;
+    height:100%!important;min-height:0!important;max-height:none!important;
+    order:1!important;margin:0!important;
+  }
+  body > .app.layoutHudCorrected #handContent .handCarousel.twoFrontMode.fourVisibleMode .hand.carouselTrack > .card.carouselCard.is-center{order:0!important}
+  body > .app.layoutHudCorrected #handContent .handCarousel.twoFrontMode.fourVisibleMode .hand.carouselTrack > .card.carouselCard:is(.is-back-left,.is-back-right){
+    width:36%!important;min-width:0!important;height:78%!important;top:11%!important;
+    left:0!important;transform:none!important;overflow:hidden!important;
+  }
+  body > .app.layoutHudCorrected #handContent .handCarousel.twoFrontMode.fourVisibleMode .hand.carouselTrack > .card.carouselCard.is-back-right{left:64%!important}
+  body > .app.layoutHudCorrected #handContent .handCarousel.twoFrontMode.fourVisibleMode .hand.carouselTrack > .card.carouselCard:is(.is-center,.is-right) .cardArt{
+    height:39%!important;min-height:0!important;max-height:none!important;flex:0 0 39%!important;
+  }
+}
+@media (max-width:1050px), (max-height:640px){
+  body > .app.layoutHudCorrected #handContent .handCarousel.twoFrontMode.fourVisibleMode .hand.carouselTrack > .card.carouselCard:is(.is-back-left,.is-back-right){display:none!important}
+  body > .app.layoutHudCorrected #handContent .handCarousel.twoFrontMode.fourVisibleMode .hand.carouselTrack > .card.carouselCard:is(.is-center,.is-right){width:calc(50% - 4px)!important}
+}
 /* Landscape phones: top-center XP, bottom-corner resources, centered cards.
    Everything remains inside the physical viewport without whole-page scaling. */
-@media (orientation:landscape) and (max-height:520px) and (max-width:1000px){
+@media (orientation:landscape) and (max-height:520px) {
   body > .app.layoutHudCorrected > #topStatusBar.stats.compactRunStats > .runProgressStat{
     top:4px!important;left:max(4px,env(safe-area-inset-left))!important;
     width:clamp(135px,19vw,170px)!important;height:35px!important;
@@ -182,19 +313,8 @@ body > .app.layoutHudCorrected #layoutEncounterLabel{
   body > .app.layoutHudCorrected > #topStatusBar.stats.compactRunStats > #altarStatBox.altarMeterStat{
     right:max(4px,env(safe-area-inset-right))!important;left:auto!important;
   }
-  body > .app.layoutHudCorrected #handPanel .handCharacterCards{
-    top:55%!important;left:50%!important;right:auto!important;bottom:auto!important;
-    transform:translate(-50%,-48%)!important;
-    width:var(--p5-hand-width)!important;
-    max-width:calc(100vw - 270px)!important;
-  }
-  body > .app.layoutHudCorrected #handPanel .handCharacterPriest{
-    top:54%!important;bottom:auto!important;
-    left:max(5px,env(safe-area-inset-left))!important;
-    transform:translateY(-50%)!important;
-    width:var(--p5-panel-width)!important;max-width:var(--p5-panel-width)!important;
-    max-height:calc(100dvh - 127px)!important;padding:5px!important;
-  }
+
+
   body > .app.layoutHudCorrected #ritualContent .layoutBloodDock{
     margin:3px 0 5px!important;gap:3px!important;padding:5px 6px!important;
   }
@@ -259,4 +379,142 @@ body > .app.layoutHudCorrected #layoutEncounterLabel{
   body > .app.layoutHudCorrected #ritualContent .layoutBloodDock .ritualBloodGauge{
     height:22px!important;min-height:22px!important;flex-basis:22px!important;
   }
+}
+
+@media (orientation:landscape) and (max-height:520px){
+  body > .app.layoutHudCorrected{
+    --left:max(5px,env(safe-area-inset-left));
+    --right:max(5px,env(safe-area-inset-right));
+    --foot:max(3px,env(safe-area-inset-bottom));
+    --nav-y:42px;--arena-y:80px;--gap:5px;
+    --rail:clamp(136px,21vw,192px);
+    --side:clamp(108px,16vw,148px);
+    --hand-h:clamp(132px,42dvh,211px);
+    --hand-bottom:var(--foot);
+    --mid:calc((100% + var(--rail) + var(--left) - var(--side) - var(--right)) / 2);
+  }
+  body > .app.layoutHudCorrected #layoutMobileMenuBtn{
+    top:43px!important;right:var(--right)!important;width:var(--side);
+    height:32px!important;min-height:32px!important;
+  }
+  body > .app.layoutHudCorrected #layoutPassagePlaque{
+    top:80px!important;min-height:34px;padding:3px!important;
+  }
+  body > .app.layoutHudCorrected #layoutPassagePlaque strong{font-size:9px}
+  body > .app.layoutHudCorrected > #topStatusBar.stats.compactRunStats > #defeatCounterStat{
+    top:120px!important;left:auto!important;right:var(--right)!important;width:var(--side)!important;
+  }
+  body > .app.layoutHudCorrected #rogueHud.rogueHudCompact{top:154px}
+  body > .app.layoutHudCorrected #rogueHud .sanctumLawChip{font-size:9px;padding:4px}
+  body > .app.layoutHudCorrected #layoutRoomNav,
+  body > .app.layoutHudCorrected #handPanel .handCharacterCards{
+    left:var(--mid)!important;
+    max-width:calc(100% - var(--rail) - var(--side) - var(--left) - var(--right) - 12px)!important;
+  }
+  body > .app.layoutHudCorrected #handPanel .handCharacterCards{width:470px!important}
+  body > .app.layoutHudCorrected #layoutRoomNav{gap:2px!important;padding:2px!important}
+  body > .app.layoutHudCorrected #layoutRoomNav .layoutRoomTab{
+    min-height:29px!important;font-size:10px!important;padding:4px 6px!important;
+  }
+  body > .app.layoutHudCorrected > #boardSection.board > .room.is-focused{
+    padding-right:calc(var(--side) + var(--right) + var(--gap))!important;
+    padding-bottom:calc(var(--hand-h) + var(--foot) + 10px)!important;
+  }
+  body > .app.layoutHudCorrected #boardSection .roomMeta{margin:0!important}
+  body > .app.layoutHudCorrected #boardSection :is(.demons,#bossArea){padding:2px!important;gap:4px!important}
+  body > .app.layoutHudCorrected #boardSection .demons > .demon{
+    min-height:0!important;flex:0 1 118px!important;min-width:70px!important;max-width:118px!important;
+    padding:3px!important;
+  }
+  body > .app.layoutHudCorrected #boardSection .demon .demonArtWrap{
+    height:clamp(38px,calc(58dvh - 152px - var(--foot)),84px)!important;
+    flex-basis:auto!important;min-height:0!important;max-height:none!important;
+  }
+  body > .app.layoutHudCorrected #boardSection #bossArea .bossArt{
+    height:clamp(36px,calc(58dvh - 157px - var(--foot)),95px)!important;
+  }
+  body > .app.layoutHudCorrected #handPanel .handCharacterPriest{
+    padding:5px!important;top:43px!important;transform:none!important;width:var(--rail)!important;max-width:none!important;
+    max-height:calc(100% - 94px - var(--foot))!important;
+  }
+  body > .app.layoutHudCorrected #handPanel #ritualContent .ritualTracker{
+    gap:3px!important;display:grid!important;
+  }
+  body > .app.layoutHudCorrected #handPanel #ritualContent .ritualTracker .trackerAction{
+    font-size:9px!important;min-height:29px!important;padding:2px!important;
+  }
+  body > .app.layoutHudCorrected #handPanel #ritualContent .rituals .ritual small{font-size:10px!important}
+  body > .app.layoutHudCorrected #handContent .handCarousel.twoFrontMode.fourVisibleMode{
+    grid-template-columns:32px minmax(0,1fr) 32px!important;gap:3px!important;
+  }
+  body > .app.layoutHudCorrected #handContent .handCarousel.twoFrontMode.fourVisibleMode .hand.carouselTrack > .card.carouselCard:is(.is-center,.is-right) .cardArt{
+    height:30%!important;flex-basis:30%!important;
+  }
+  body > .app.layoutHudCorrected #handContent .hand.carouselTrack .cardDescription p{font-size:10px!important;line-height:1.2!important}
+  body > .app.layoutHudCorrected #handContent .hand.carouselTrack .cardDescription h4{font-size:11px!important}
+  body > .app.layoutHudCorrected #handContent .hand.carouselTrack .card .actions button{font-size:9px!important}
+  body > .app.layoutHudCorrected #handContent .handCarousel .carouselMeta{display:none!important}
+}
+@media (orientation:portrait) and (max-width:760px){
+  body > .app.layoutHudCorrected #layoutRoomNav{
+    top:57px!important;max-width:calc(100% - 12px)!important;
+    gap:3px!important;padding:3px!important;
+  }
+  body > .app.layoutHudCorrected #layoutRoomNav .layoutRoomTab{
+    padding:3px!important;min-width:0!important;font-size:10px!important;
+  }
+  body > .app.layoutHudCorrected #layoutMobileMenuBtn{
+    top:108px!important;right:6px!important;min-width:0;width:23%;height:39px;
+  }
+  body > .app.layoutHudCorrected #layoutPassagePlaque{
+    top:108px!important;left:32%!important;width:42%!important;min-height:39px;
+    padding:3px!important;
+  }
+  body > .app.layoutHudCorrected #layoutPassagePlaque strong{font-size:10px}
+  body > .app.layoutHudCorrected > #topStatusBar.stats.compactRunStats > #defeatCounterStat{
+    left:6px!important;top:108px!important;width:29%!important;height:39px!important;
+  }
+  body > .app.layoutHudCorrected #rogueHud.rogueHudCompact{
+    top:149px;left:6px;width:calc(100% - 12px)!important;max-height:28px;
+  }
+  body > .app.layoutHudCorrected #rogueHud .sanctumLawChip{width:auto;padding:3px;font-size:10px}
+  body > .app.layoutHudCorrected > #boardSection.board > .room.is-focused{
+    padding:179px 6px 72px!important;
+  }
+  body > .app.layoutHudCorrected #boardSection .demon .demonArtWrap{
+    height:71px!important;
+  }
+  body > .app.layoutHudCorrected #boardSection #bossArea .bossArt{height:90px!important}
+}
+body > .app.layoutHudCorrected #handPanel #ritualContent #activeRelicsButton{
+  width:100%!important;min-width:0!important;margin:0!important;
+}
+body > .app.layoutHudCorrected #handPanel .handCharacterPriest .ritualTracker .playerTurnTag{
+  margin:0!important;padding:2px!important;border:0!important;justify-content:center!important;
+}
+body > .app.layoutHudCorrected #handContent > :is(.mpOwnHandLabel,.notice){
+  max-height:32px;overflow:auto;margin:0 0 3px;padding:2px 5px;
+  font-size:10px;line-height:1.2;
+}
+@media (min-width:761px), (orientation:landscape){
+  body > .app.layoutHudCorrected:has(#handContent > .notice){--tax-space:35px}
+  body > .app.layoutHudCorrected:has(#handContent > .mpOwnHandLabel){--seat-space:22px}
+  body > .app.layoutHudCorrected #handContent .handCarousel.twoFrontMode.fourVisibleMode .hand.carouselTrack{
+    height:calc(var(--hand-h) - var(--tax-space,0px) - var(--seat-space,0px))!important;
+  }
+}
+@media (orientation:landscape) and (max-height:520px){
+  body > .app.layoutHudCorrected #topStatusBar.stats.compactRunStats .stat > b{font-size:13px!important}
+  body > .app.layoutHudCorrected #topStatusBar.stats.compactRunStats .stat > span{font-size:8px!important}
+  body > .app.layoutHudCorrected #boardSection .demon .demonStats > span{
+    padding:2px!important;gap:1px!important;
+  }
+  body > .app.layoutHudCorrected #layoutPassagePlaque small{font-size:7px}
+  body > .app.layoutHudCorrected #handContent:has(.notice,.mpOwnHandLabel) .handCarousel.twoFrontMode.fourVisibleMode .hand.carouselTrack > .card.carouselCard:is(.is-center,.is-right) .cardArt{
+    flex-basis:20%!important;
+  }
+}
+@media (max-width:800px) and (min-width:761px){
+  body > .app.layoutHudCorrected #layoutPassagePlaque small{font-size:8px;letter-spacing:0}
+  body > .app.layoutHudCorrected #layoutRoomNav .layoutRoomTab{min-width:0;padding:3px;letter-spacing:0}
 }

@@ -1,9 +1,4 @@
-/* Sanctum Layout Redesign — Phase 2.
- * A third-person silhouette, perspective floor, and enemy staging drawn around
- * the live Phase 1 room elements. No source card art or mechanics are replaced. */
-.app.layoutPhase2{
-  --layout-priest-accent:#c9a370;
-}
+/* Atmospheric scene and enemy cards. */
 .app.layoutPhase2 #layoutBattlefieldAtmosphere{
   position:absolute;inset:0;z-index:2;overflow:hidden;
   pointer-events:none;isolation:isolate;
@@ -182,87 +177,10 @@ body > .app.layoutPhase2 > #boardSection.board > .room.is-focused{
 .app.layoutPhase2 #boardSection #bossArea .bossAbilityMini{
   display:none!important; /* Original tap-for-detail reader stays authoritative. */
 }
-/* Camera-facing scene widgets */
-.app.layoutPhase2 #layoutEncounterLabel{
-  position:absolute;top:163px;left:50%;transform:translateX(-50%);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  width:max-content;max-width:min(460px,50vw);gap:1px;
-  z-index:13;pointer-events:none;text-align:center;
-  color:#ead5aa;text-shadow:0 2px 5px #000,0 0 17px #000;
-}
-.app.layoutPhase2 .layoutEncounterEyebrow{
-  font:700 8px Georgia,serif;letter-spacing:.23em;color:#aa9274;
-}
-.app.layoutPhase2 #layoutEncounterTitle{
-  font:700 clamp(12px,1.2vw,18px) Georgia,serif;letter-spacing:.18em;
-}
-.app.layoutPhase2 #layoutEncounterSubtitle{
-  font:normal 10px Georgia,serif;letter-spacing:.07em;color:#c4b09a;
-}
-/* Back-facing priest actor, located between the enemies and action cards. */
-.app.layoutPhase2 #layoutThirdPersonActor{
-  position:absolute;z-index:12;left:44%;bottom:clamp(235px,29vh,305px);
-  transform:translateX(-50%);width:clamp(160px,18vw,240px);
-  height:clamp(225px,37vh,365px);
-  isolation:isolate;pointer-events:none;
-  --layout-priest-accent:#c9a370;
-}
-.app.layoutPhase2 .layoutActorAura{
-  position:absolute;inset:12% 1% 0%;z-index:0;
-  background:radial-gradient(ellipse at 50% 56%,var(--layout-priest-accent),transparent 64%);
-  opacity:.2;filter:blur(18px);
-  animation:layoutBreath 4.2s ease-in-out infinite alternate;
-}
-.app.layoutPhase2 .layoutActorFigure{
-  position:absolute;inset:0;width:100%;height:100%;z-index:1;
-  overflow:visible;filter:drop-shadow(2px 9px 11px rgba(0,0,0,.92));
-  transform-origin:center 85%;
-  animation:layoutActorBreathe 4s ease-in-out infinite alternate;
-}
-.app.layoutPhase2 .layoutSpellGlow{
-  animation:layoutSpellFlicker 3s ease-in-out infinite alternate;
-}
-.app.layoutPhase2 .layoutActorIdentity{
-  position:absolute;z-index:3;top:-14px;bottom:auto;left:50%;transform:translateX(-50%);
-  display:flex;align-items:center;gap:7px;width:max-content;max-width:235px;
-  padding:4px 11px 4px 4px;
-  border:1px solid rgba(188,145,94,.6);border-radius:25px;
-  background:linear-gradient(90deg,rgba(29,21,25,.95),rgba(7,8,14,.95));
-  box-shadow:0 3px 15px rgba(0,0,0,.67);color:#f2dcad;
-  text-shadow:0 1px 3px #000;
-}
-.app.layoutPhase2 .layoutActorIdentity img{
-  width:30px;height:30px;flex:0 0 30px;border-radius:50%;
-  object-fit:cover;object-position:center 22%;
-  border:1px solid var(--layout-priest-accent);background:#1b1821;
-}
-.app.layoutPhase2 .layoutActorIdentity span{
-  display:flex;flex-direction:column;min-width:0;max-width:180px;
-}
-.app.layoutPhase2 .layoutActorIdentity strong{
-  display:block;font:bold 10px Georgia,serif;letter-spacing:.09em;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-}
-.app.layoutPhase2 .layoutActorIdentity small{
-  display:block;font:9px Georgia,serif;color:#b7a493;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-}
-.app.layoutPhase2 #layoutThirdPersonActor.layoutActorWaiting{opacity:.4;}
-@keyframes layoutActorBreathe{from{transform:translateY(0) rotate(-.6deg)}to{transform:translateY(-4px) rotate(.6deg)}}
-@keyframes layoutBreath{from{opacity:.11}to{opacity:.26}}
-@keyframes layoutSpellFlicker{from{opacity:.62}to{opacity:1}}
-/* Room UI remains foreground and priest/demon art is never blurred or rescaled
- * via page-level filters: only pure CSS atmosphere is softened. */
 @media (orientation:landscape) and (max-height:520px) and (max-width:1000px){
   body > .app.layoutPhase2 > #boardSection.board > .room.is-focused{
     padding:98px clamp(117px,17vw,170px) clamp(98px,28vh,135px)!important;
   }
-  .app.layoutPhase2 #layoutEncounterLabel{
-    top:77px;max-width:55vw;gap:0;
-  }
-  .app.layoutPhase2 .layoutEncounterEyebrow{display:none;}
-  .app.layoutPhase2 #layoutEncounterTitle{font-size:10px;line-height:1;}
-  .app.layoutPhase2 #layoutEncounterSubtitle{font-size:8px;line-height:1.15;}
   .app.layoutPhase2 #boardSection .roomMeta{
     margin:0 auto 2px!important;max-height:23px!important;
   }
@@ -303,25 +221,6 @@ body > .app.layoutPhase2 > #boardSection.board > .room.is-focused{
     height:clamp(78px,26vh,120px)!important;
   }
   .app.layoutPhase2 #boardSection #bossArea .bossName{font-size:10px!important;}
-  .app.layoutPhase2 #layoutThirdPersonActor{
-    left:46%;bottom:clamp(93px,28vh,141px);
-    width:clamp(92px,15vw,140px);
-    height:clamp(118px,38vh,178px);
-    opacity:.83;
-  }
-  .app.layoutPhase2 .layoutActorIdentity{
-    top:-4px;bottom:auto;padding:2px 5px 2px 2px;gap:4px;
-    max-width:135px;min-width:0;
-  }
-  .app.layoutPhase2 .layoutActorIdentity img{
-    width:19px;height:19px;flex-basis:19px;
-  }
-  .app.layoutPhase2 .layoutActorIdentity strong{
-    font-size:7px;max-width:105px;
-  }
-  .app.layoutPhase2 .layoutActorIdentity small{
-    font-size:6.5px;max-width:105px;
-  }
   .app.layoutPhase2 .layoutGroundPlane{bottom:-54%;height:83%;}
   .app.layoutPhase2 .layoutGroundSigil{bottom:17%;height:40px;width:150px;}
 }
@@ -329,20 +228,10 @@ body > .app.layoutPhase2 > #boardSection.board > .room.is-focused{
   body > .app.layoutPhase2 > #boardSection.board > .room.is-focused{
     padding:145px 12px 46vh!important;
   }
-  .app.layoutPhase2 #layoutEncounterLabel{top:112px;max-width:90vw;}
-  .app.layoutPhase2 #layoutEncounterSubtitle{font-size:9px;}
-  .app.layoutPhase2 #layoutThirdPersonActor{
-    left:50%;bottom:34%;width:min(200px,35vw);height:min(275px,29vh);opacity:.86;
-  }
   .app.layoutPhase2 #boardSection .demons > .demon{
     flex-basis:clamp(95px,28vw,150px)!important;width:clamp(95px,28vw,150px)!important;
   }
   .app.layoutPhase2 #boardSection .demon .demonArtWrap{
     height:clamp(86px,13vh,145px)!important;
   }
-}
-@media(prefers-reduced-motion:reduce){
-  .app.layoutPhase2 .layoutActorFigure,
-  .app.layoutPhase2 .layoutActorAura,
-  .app.layoutPhase2 .layoutSpellGlow{animation:none!important;}
 }

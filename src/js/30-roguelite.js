@@ -558,6 +558,8 @@ function rogueliteMutateDemon(d){
 }
 window.__rogueliteMutateDemon=rogueliteMutateDemon;
 function rogueliteEnterCurrentFloor(type){
+ // Record discoveries before rendering the new floor or syncing its state.
+ if(typeof window.__sanctumDiscoverRituals==='function')window.__sanctumDiscoverRituals();
  let r=rogueState();r.cycle=rogueCycle();r.act=rogueAct();r.pendingClear=false;r.encounterDefeats=0;r.passageXpEarned=0;r.bossFloor=rogueIsBossFloor();
  // Kills and Enrage from the previous passage do not follow the party down.
  S.enrageKillsThisTurn=0;
@@ -730,9 +732,6 @@ function rogueliteRenderHud(){
  const xpNeed=Math.max(1,rogueRelicXpNeed()),xpNow=Math.max(0,Number(r.relicXp)||0),xpPct=rogueCap((xpNow/xpNeed)*100,0,100);
  const xpMeter=document.getElementById('relicXpMeterStat'),xpFill=document.getElementById('relicXpMeterFill'),xpValue=document.getElementById('relicXpMeterValue');
  if(xpFill){xpFill.style.width=`${xpPct}%`;xpFill.style.height='100%';}if(xpValue)xpValue.textContent=`${xpNow} / ${xpNeed}`;if(xpMeter){xpMeter.setAttribute('aria-valuemax',String(xpNeed));xpMeter.setAttribute('aria-valuenow',String(xpNow));xpMeter.title=`Relic XP ${xpNow} / ${xpNeed}`}
- const tracker=document.querySelector('#ritualContent .ritualTracker'),basic=document.getElementById('basicBtn'),rail=document.querySelector('#handPanel .priestActionRail');
- const cinderHost=(rail&&basic&&basic.parentElement===rail)?rail:tracker;
- if(cinderHost&&!document.getElementById('actionCinderBadge')){let badge=document.createElement('span');badge.className='badge cinderActionBadge';badge.id='actionCinderBadge';badge.innerHTML='Cinders: <b id="actionCinders">0</b>';if(basic&&basic.parentElement===cinderHost)cinderHost.insertBefore(badge,basic);else cinderHost.prepend(badge)}
  const cinderValue=document.getElementById('actionCinders');if(cinderValue)cinderValue.textContent=String(Math.max(0,Number(r.cindersRun)||0));
  if(S?.rogue?.enabled){let stat=document.getElementById('defeatStat'),lab=stat&&stat.nextElementSibling;if(stat){if(rogueIsBossFloor())stat.textContent='BOSS';else if(r.nodeType==='sanctuary')stat.textContent='REST';else stat.textContent=`${r.encounterDefeats||0} / ${r.encounterGoal||0}`}if(lab)lab.textContent=rogueIsBossFloor()?'Boss Floor':r.nodeType==='sanctuary'?'Sanctuary':'Encounter Defeats'}
 }
@@ -864,6 +863,5 @@ if(setupBox&&!document.getElementById('rogueSetupNotice')){
 const rules=document.getElementById('rulesText');if(rules){rules.innerHTML=`<div class="notice"><b>Endless Roguelite Structure:</b> Clear short encounters, choose a reward, then choose the next route. Every cycle has Bosses on Floors 5, 10, and 15. The Sinking Repository opens after every Boss. The third Boss opens the Repository before remaining Cinders are banked at the Legacy checkpoint; continuing starts another 3 Acts at 1.5× base cycle difficulty. Demon Blood from kills doubles as Relic XP. Relic XP requirements are 20, 30, 40, 50, 60, 70, 80, 90, and 100 for Relics 1–9, then 120 for the tenth and +20 per Relic afterward. XP-earned and passage-reward Relics raise the requirement; Legacy starting and Repository-purchased Relics do not. Exactly 15% of each fresh Demon deck secretly carries Crucifix triggers; defeating a marked Demon or letting it reach the Altar draws a Crucifix card. Altar Protection, Priest hands, Blood, XP progress, Corruption, Relics, and your evolving Priest run deck persist between floors. Drafted Priest cards are shuffled into future random draws. Cinders spent in The Sinking Repository are removed from the run balance and therefore are not banked at the cycle checkpoint. Unspent Cinders also bank at the end of every 15-floor cycle.</div>`+rules.innerHTML;rules.innerHTML=rules.innerHTML.replace(/The Boss appears after the 13th base Demon defeat\./g,'In Roguelite mode, Bosses appear on Floors 5, 10, and 15.').replace(/progress toward the 13 required base-Demon defeats/g,'progress toward the current encounter-clear requirement')}
 const bossDeckP=document.querySelector('#bossDeckModal p');if(bossDeckP)bossDeckP.textContent='10 unique Boss Demons from the original Boss deck. In this Roguelite Edition, a randomized Boss guards Floors 5, 10, and 15. Boss identity, artwork, abilities, and the existing hidden Boss bag are preserved.';
 
-document.title='Sanctum of the Damned — Compact Card Carousel Edition';
 rogueliteRenderHud();
 })();

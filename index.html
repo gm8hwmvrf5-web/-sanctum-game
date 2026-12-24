@@ -29,100 +29,7 @@
 <meta name="twitter:title" content="Sanctum of the Damned — Multiplayer" />
 <meta name="twitter:image" content="https://gm8hwmvrf5-web.github.io/-sanctum-game/multiplayer-clean-rebuild/icons/icon-512.png" />
 
-
-
 <meta name="sanctum-build" content="standalone-single-file" />
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 <link rel="stylesheet" href="./src/styles/base.css?v=clean28">
 <link rel="stylesheet" href="./src/styles/roguelite.css?v=clean86">
@@ -152,11 +59,11 @@
 <link rel="stylesheet" href="./src/styles/altar-gothic.css?v=clean141">
 <link rel="stylesheet" href="./src/styles/defeat-counter-gothic.css?v=clean134">
 <link rel="stylesheet" href="./src/styles/layout-phase1.css?v=phase1-2">
-<link rel="stylesheet" href="./src/styles/layout-phase2.css?v=phase2-2">
+<link rel="stylesheet" href="./src/styles/layout-phase2.css?v=layout-6">
 <link rel="stylesheet" href="./src/styles/layout-phase3.css?v=phase3-1">
-<link rel="stylesheet" href="./src/styles/layout-phase4.css?v=phase4-1">
-<link rel="stylesheet" href="./src/styles/layout-phase5.css?v=phase5-2">
-<link rel="stylesheet" href="./src/styles/layout-hud-correction.css?v=hud-fix-1">
+<link rel="stylesheet" href="./src/styles/layout-phase4.css?v=layout-6">
+<link rel="stylesheet" href="./src/styles/layout-phase5.css?v=layout-6">
+<link rel="stylesheet" href="./src/styles/layout-hud-correction.css?v=layout-6">
 </head>
 <body>
 <div id="gameStatusToast" class="gameStatusToast hidden" role="status" aria-live="polite"></div>
@@ -271,7 +178,7 @@
 </div>
 
 <div class="modal" id="setupModal">
-  <div class="modalbox"><h2>Begin the Exorcism</h2><p>Choose 2–4 players and one unique character for each player.</p>
+  <div class="modalbox"><h2>Begin the Exorcism</h2><p>Play solo or with up to four players. Each player chooses a different priest.</p>
     <div class="setupOptionsRow"><label>Players: <select id="playerCount"><option>1</option><option>2</option><option>3</option><option>4</option></select></label><label>Turn Timer: <select id="turnTimerSelect" aria-label="Turn timer length"><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60" selected>60 seconds</option><option value="75">75 seconds</option><option value="90">90 seconds</option><option value="105">105 seconds</option><option value="120">2 minutes</option></select></label></div>
     <div class="difficultySetupRow">
 <label for="difficultySetupSelect">Difficulty:
@@ -285,7 +192,7 @@
 </label></div>
     <p class="difficultyInfo" id="difficultySetupInfo">Standard uses the current enemy scaling.</p>
     <div class="setupgrid" id="setupPlayers"></div>
-    <div class="notice">Prototype setup gives each player 4 starting Priest cards. Solo begins with 1 Demon in the Gateway; 2–4 players begin with 2.</div>
+    <div class="notice">Each player starts with 4 Priest cards. Solo begins with 1 Demon in the Gateway; 2–4 players begin with 2.</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn green" id="startBtn" style="flex:1">Start Game</button>
       <button class="btn hidden" id="setupCancelBtn" style="flex:1">Cancel</button>
@@ -401,8 +308,6 @@
 <div class="modal hidden" id="bossDeckModal"><div class="modalbox bossDeckBox"><h2>Official Boss Demon Deck</h2><p>10 unique Boss Demons. The first is secretly drawn at setup and awakens after the 13th base Demon defeat. After defeating a Boss, you may end the run or Descend Further and immediately draw another Boss from the randomized Boss bag.</p><div id="bossDeckGrid" class="bossDeckGrid"></div><button class="btn" id="bossDeckClose">Close</button></div></div>
 <div class="modal hidden" id="rulesModal"><div class="modalbox"><h2>Core Digital Rules</h2><div id="rulesText"></div><button class="btn" id="rulesClose">Close</button></div></div>
 
-
-
 <!-- Roguelite system overlays. Combat board/art remains the original game. -->
 <div class="modal hidden" id="rogueChoiceModal" role="dialog" aria-modal="true" aria-labelledby="rogueChoiceTitle">
   <div class="modalbox rogueModalBox">
@@ -453,10 +358,6 @@
     <button class="btn green" id="rogueGuideClose">Return to the Sanctum</button>
   </div>
 </div>
-
-
-
-
 
 <!-- Demon artwork full-pass applied: every demon entry art/gart refreshed with new artwork set. -->
 
@@ -566,80 +467,6 @@
   </div>
 </div>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 <div id="rogueTutorialIntro" class="hidden" role="dialog" aria-modal="true" aria-labelledby="rogueTutorialIntroTitle">
   <div class="rogueTutorialIntroCard">
     <div class="rogueTutorialEyebrow">Optional Practice Run</div>
@@ -671,99 +498,15 @@
   </div>
 </div>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 <script src="./src/js/00-data.js?v=clean82"></script>
 <script src="./src/js/10-engine.js?v=clean106"></script>
 <script src="./src/js/15-asset-loader.js?v=clean23"></script>
 <script src="./src/js/20-ui-foundation.js?v=clean23"></script>
 <script src="./src/js/25-font-settings.js?v=clean23"></script>
-<script src="./src/js/30-roguelite.js?v=clean99"></script>
+<script src="./src/js/30-roguelite.js?v=layout-6"></script>
 <script src="./src/js/35-difficulty.js?v=clean70"></script>
-<script src="./src/js/40-priest-ui.js?v=clean105"></script>
-<script src="./src/js/50-mobile.js?v=layout-phase5-1"></script>
+<script src="./src/js/40-priest-ui.js?v=layout-6"></script>
+<script src="./src/js/50-mobile.js?v=layout-6"></script>
 <script src="./src/js/60-multiplayer.js?v=clean99"></script>
 <script src="./src/js/70-multiplayer-patches.js?v=clean40"></script>
 <script src="./src/js/80-wards.js?v=clean83"></script>
@@ -774,11 +517,11 @@
 <script src="./src/js/89-laws-damnation.js?v=clean136"></script>
 <script src="./src/js/90-aspect-ratio.js?v=clean87"></script>
 <script src="./src/js/92-active-relics.js?v=clean119"></script>
-<script src="./src/js/95-layout-phase1.js?v=phase1-2"></script>
-<script src="./src/js/96-layout-phase2.js?v=phase2-3"></script>
-<script src="./src/js/97-layout-phase3.js?v=phase3-1"></script>
-<script src="./src/js/98-layout-phase4.js?v=phase4-1"></script>
-<script src="./src/js/99-layout-phase5.js?v=phase5-2"></script>
-<script src="./src/js/101-layout-hud-correction.js?v=hud-fix-1"></script>
+<script src="./src/js/95-layout-phase1.js?v=layout-6"></script>
+<script src="./src/js/96-layout-phase2.js?v=layout-6"></script>
+<script src="./src/js/97-layout-phase3.js?v=layout-6"></script>
+<script src="./src/js/98-layout-phase4.js?v=layout-6"></script>
+<script src="./src/js/99-layout-phase5.js?v=layout-6"></script>
+<script src="./src/js/101-layout-hud-correction.js?v=layout-6"></script>
 </body>
 </html>

@@ -228,9 +228,6 @@
   font:700 clamp(11px,1.25vw,15px) Georgia,serif;letter-spacing:.07em;
   color:#d9bc91;text-align:center;
 }
-.app.layoutPhase4.layoutWalking #layoutThirdPersonActor{
-  animation:layoutPriestWalking .87s ease-in forwards;
-}
 .app.layoutPhase4.layoutWalking #layoutBattlefieldAtmosphere{
   animation:layoutCameraApproach .89s ease-in forwards;
 }
@@ -241,11 +238,6 @@
   0%{transform:translateY(10%) scale(.43);opacity:.15}
   35%{transform:translateY(2%) scale(.86);opacity:1}
   100%{transform:translateY(0) scale(3.2);opacity:1}
-}
-@keyframes layoutPriestWalking{
-  0%{transform:translateX(-50%) translateY(0) scale(1)}
-  50%{transform:translateX(-50%) translateY(-4%) scale(.87)}
-  100%{transform:translateX(-50%) translateY(-12%) scale(.55)}
 }
 @keyframes layoutCameraApproach{
   0%{transform:scale(1)}100%{transform:scale(1.10)}
@@ -333,7 +325,6 @@
     animation:none!important;opacity:.84!important;
   }
   .app.layoutPhase4 #layoutTravelVeil.is-travelling .layoutTravelGate,
-  .app.layoutPhase4.layoutWalking #layoutThirdPersonActor,
   .app.layoutPhase4.layoutWalking #layoutBattlefieldAtmosphere{
     animation:none!important;
   }

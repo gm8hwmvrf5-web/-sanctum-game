@@ -168,12 +168,14 @@
     const r=state().rogue;
     const kind=String(r.nodeType||'battle').toLowerCase();
     const current=Object.prototype.hasOwnProperty.call(routeLabels,kind)?kind:'battle';
-    app.dataset.layoutNode=current;
+    if(app.dataset.layoutNode!==current)app.dataset.layoutNode=current;
     const cyc=Math.max(1,Math.floor(Number(r.cycle)||1));
     const act=Math.max(1,Math.floor(Number(r.act)||1));
-    passageOverline.textContent='CYCLE '+cyc+' · ACT '+act+' · FLOOR '+currentFloor;
-    passageName.textContent=routeLabels[current].toUpperCase();
-    passage.hidden=false;
+    const progress='CYCLE '+cyc+' · ACT '+act+' · FLOOR '+currentFloor;
+    const label=routeLabels[current].toUpperCase();
+    if(passageOverline.textContent!==progress)passageOverline.textContent=progress;
+    if(passageName.textContent!==label)passageName.textContent=label;
+    if(passage.hidden)passage.hidden=false;
     if(lastFloor===null){
       lastFloor=currentFloor;
       // Loading directly into a boss floor should show the boss chamber.
@@ -191,22 +193,12 @@
     }
   }
 
-  if(typeof render==='function'){
-    const priorRender=render;
-    render=function(){
-      const result=priorRender.apply(this,arguments);
-      syncScene();
-      return result;
-    };
-  }
-  if(typeof rogueliteRenderHud==='function'){
-    const priorHud=rogueliteRenderHud;
-    rogueliteRenderHud=function(){
-      const result=priorHud.apply(this,arguments);
-      syncScene();
-      return result;
-    };
-  }
+  const priorRender=render;
+  render=function(){
+    const result=priorRender.apply(this,arguments);
+    syncScene();
+    return result;
+  };
   if(typeof MutationObserver==='function'){
     // Multiplayer redraws its choice grid when a published choice arrives.
     // Don't rebuild the options or modify their click handlers.
