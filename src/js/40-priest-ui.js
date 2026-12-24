@@ -1,116 +1,4 @@
-/* Clean rebuild module: Priest hand, HUD, menu, interactive tutorial. Original execution order preserved. */
-
-/* source: compactPriestHandCarouselScript */
-(()=>{
-  'use strict';
-  const carouselState=new Map();
-  function stateForPlayer(){
-    const key=Number.isFinite(S?.current)?S.current:0;
-    if(!carouselState.has(key))carouselState.set(key,{index:0,cardId:null});
-    return carouselState.get(key);
-  }
-  function clampIndex(i,n){return n?Math.max(0,Math.min(n-1,i||0)):0}
-  function selectedIndex(hand){
-    const st=stateForPlayer();
-    // Empowering can request a one-time hand focus. Putting that card at the
-    // carousel center guarantees it is one of the two full front cards.
-    if(S?._focusHandCardId){
-      const focusId=S._focusHandCardId;
-      const focusIndex=hand.findIndex(c=>c.id===focusId);
-      delete S._focusHandCardId;
-      if(focusIndex>=0){st.index=focusIndex;st.cardId=focusId;return focusIndex}
-    }
-    if(st.cardId){
-      const found=hand.findIndex(c=>c.id===st.cardId);
-      if(found>=0){st.index=found;return found}
-    }
-    st.index=clampIndex(st.index,hand.length);
-    st.cardId=hand[st.index]?.id||null;
-    return st.index;
-  }
-  function enhanceHandCarousel(){
-    const handHost=document.getElementById('handContent');
-    const handEl=handHost?.querySelector('.hand');
-    if(!handEl||!S?.started||!S.players?.length)return;
-    const hand=S.players[S.current]?.hand||[];
-    const cards=[...handEl.children].filter(el=>el.classList?.contains('card'));
-    if(!cards.length)return;
-    // Keep a reference to the rendered seat, including a remote player's
-    // read-only turn. Rotating the hand must not rebuild the Priest panel.
-    const state=stateForPlayer(),n=cards.length;
-    let idx=selectedIndex(hand);
-    handEl.classList.add('carouselTrack');
-    cards.forEach(card=>card.classList.add('carouselCard'));
-    const wrap=document.createElement('div');
-    wrap.className='handCarousel twoFrontMode fourVisibleMode';
-    wrap.tabIndex=0;
-    wrap.setAttribute('role','region');
-    wrap.setAttribute('aria-label','Priest hand carousel');
-    handEl.parentNode.insertBefore(wrap,handEl);wrap.appendChild(handEl);
-    const prev=document.createElement('button');prev.type='button';prev.className='btn carouselNav carouselPrev';prev.setAttribute('aria-label','Previous Priest card');prev.textContent='‹';prev.disabled=n<2;
-    const next=document.createElement('button');next.type='button';next.className='btn carouselNav carouselNext';next.setAttribute('aria-label','Next Priest card');next.textContent='›';next.disabled=n<2;
-    wrap.insertBefore(prev,handEl);wrap.appendChild(next);
-    const meta=document.createElement('div');
-    meta.className='carouselMeta';
-    meta.innerHTML='<span class="carouselCount" aria-live="polite"></span><span class="carouselHint"></span>';
-    meta.lastElementChild.textContent=n>2?'Use ‹ › or tap a rear card to rotate':'Use ‹ › to rotate cards';
-    wrap.appendChild(meta);
-    const slots=[];
-    function selectIndex(index){
-      idx=(index+n)%n;
-      state.index=idx;
-      state.cardId=hand[idx]?.id||null;
-      const right=(idx+1)%n;
-      cards.forEach((card,i)=>{
-        const slot=i===idx?'is-center':i===right?'is-right':
-          i===(idx+n-1)%n?'is-back-left':i===(idx+2)%n?'is-back-right':null;
-        if(slots[i]===slot)return;
-        if(slots[i])card.classList.remove(slots[i]);
-        slots[i]=slot;
-        const front=i===idx||i===right;
-        card.hidden=!slot;
-        card.setAttribute('aria-hidden',String(!front));
-        card.onclick=null;
-        if(!slot)return;
-        card.classList.add(slot);
-        const actions=card.querySelector('.actions');
-        actions?.toggleAttribute('inert',!front);
-        if(!front){
-          card.onclick=()=>selectIndex(slot==='is-back-left'?idx-1:idx+1);
-          return;
-        }
-        // Make long descriptions scroll independently of Play and Discard.
-        const body=actions?.parentElement;
-        if(body&&!body.querySelector('.cardDescription')){
-          const copy=document.createElement('div');
-          copy.className='cardDescription';
-          while(body.firstChild!==actions)copy.appendChild(body.firstChild);
-          body.prepend(copy);
-        }
-      });
-      const range=n>1?`${idx+1} &amp; ${right+1}`:String(idx+1);
-      meta.firstElementChild.innerHTML=`<b>${range}</b> / ${n}`;
-      wrap.dispatchEvent(new Event('sanctumhandchange',{bubbles:true}));
-    }
-    selectIndex(idx);
-    prev.onclick=()=>selectIndex(idx-1);next.onclick=()=>selectIndex(idx+1);
-    wrap.onkeydown=e=>{
-      if(e.target.closest('button,input,select,textarea'))return;
-      if(e.key==='ArrowLeft'){e.preventDefault();selectIndex(idx-1)}
-      else if(e.key==='ArrowRight'){e.preventDefault();selectIndex(idx+1)}
-    };
-    let startX=null;
-    wrap.onpointercancel=()=>{startX=null};
-    wrap.onpointerdown=e=>{if(e.target.closest('button'))return;startX=e.clientX};
-    wrap.onpointerup=e=>{if(startX===null)return;const dx=e.clientX-startX;startX=null;if(Math.abs(dx)<38)return;selectIndex(idx+(dx<0?1:-1))};
-  }
-  const baseRenderPlayer=renderPlayer;
-  renderPlayer=function(){const out=baseRenderPlayer();enhanceHandCarousel();return out};
-  // Apply immediately when loading a saved/in-progress run.
-  if(S?.started)renderPlayer();
-})();
-
-
+/* Priest hand, controls, menus and tutorial. */
 /* source: leftHandRightCharacterScript */
 (()=>{
   'use strict';
@@ -127,7 +15,7 @@
 })();
 
 
-// Reuse this badge when the player rotates their hand. The Relics button
+// Reuse the Cinders badge between redraws. The Relics button
 // attaches next to it before the full encounter HUD refreshes.
 (()=>{
   'use strict';
@@ -470,10 +358,10 @@
 
  const steps=[
   {title:'The Run at a Glance',target:'.stats',body:'Protect the <b>Altar</b> and share Mana with your party. A cycle has <b>15 floors in 3 Acts</b>; Bosses guard Floors 5, 10, and 15. Choose rewards and passages as you descend.',task:null},
-  {title:'Play a Priest Card',target:'#handPanel',priestFocus:true,body:'Priest cards usually cost <b>Shared Mana</b>. Rotate through your hand and use a playable card. This practice run begins with Quick Prayer, Smite, and Divine Shield.',task:'Play one Priest card.',check:()=>Number(S?.runStats?.cardsPlayed||0)>=1},
+  {title:'Play a Priest Card',target:'#handPanel',priestFocus:true,body:'Priest cards usually cost <b>Shared Mana</b>. Tap any card to read its effects, then choose <b>Play</b>. This practice run begins with Quick Prayer, Smite, and Divine Shield.',task:'Play one Priest card.',check:()=>Number(S?.runStats?.cardsPlayed||0)>=1},
   {title:'Merge Priest Cards to Empower',target:'#handPanel',priestFocus:true,body:'Two matching unempowered cards can merge into one <b>Empowered</b> version. Combining them costs nothing; the stronger card uses its printed Empowered Mana cost when you play it. Drafting adds extra copies to your run deck.',task:'Empower the two matching Smite cards.',check:()=>!!currentPlayer()?.hand?.some(c=>c.empowered)},
   {title:'Use Your Free Basic Attack',target:()=>document.getElementById('basicBtn')||document.getElementById('ritualPanel'),priestFocus:true,body:'Each Priest has <b>one Basic Attack per turn</b>. It costs no Mana. Basic Attack Relics can add Fire, Poison, Lightning or critical-hit effects.',task:'Use Basic Attack once.',check:()=>!!currentPlayer()?.basic},
-  {title:'Spend Demon Blood on a Ritual',target:'#ritualPanel',priestFocus:true,body:'Rituals spend <b>Demon Blood</b>, not Mana. You may resolve one Ritual on each Priest turn. Read its Lesser and Greater roll: current Relic Power bonuses are already included in the displayed effect.',task:'Resolve one Ritual.',check:()=>Number(S?.runStats?.ritualsUsed||0)>=1},
+  {title:'Spend Demon Blood on a Ritual',target:'#openRites',priestFocus:true,body:'Tap <b>Rituals</b> to see your available abilities. Rituals spend <b>Demon Blood</b>, not Mana. You may resolve one Ritual on each Priest turn. Read its Lesser and Greater roll: current Relic Power bonuses are already included in the displayed effect.',task:'Resolve one Ritual.',check:()=>Number(S?.runStats?.ritualsUsed||0)>=1},
   {title:'Earn Blood and Relic XP',target:()=>document.getElementById('relicXpMeterStat')||document.getElementById('ritualPanel'),body:'Defeat Demons to gain <b>Demon Blood</b> and earn <b>Relic XP</b>. The first XP Relic requires <b>20 XP</b>, then 30, 40, and so on through 100 for the ninth; the tenth requires 120 XP. Relics can change damage, Rituals, resources, and status effects.',task:'Defeat at least one Demon. Use the helper for a 1-HP target.',check:()=>Number(S?.defeats||0)>=1||Number(S?.rogue?.relicXp||0)>0,helper:prepareTarget,helperLabel:'Prepare 1-HP Demon'},
   {title:'End the Turn',target:()=>document.getElementById('endBtn')||document.getElementById('ritualPanel'),body:'Press <b>End Turn</b> when finished. All Priests act before the Demon Phase, when Demons advance toward the Altar and resolve their abilities. Fire from Cinderbrand burns at the end of its owning Priest’s turn.',task:'End the turn and reach Round 2.',check:()=>Number(S?.round||1)>=2},
   {title:'Demons Merge into Greater and Ultra Forms',target:'#boardSection',body:'Two identical Lesser Demons anywhere on the board merge into a <b>Greater Demon</b> that reappears at the <b>Gateway</b>. On <b>Elite</b> passages, matching Greater Demons can become an <b>Ultra</b> form with 15% extra maximum HP. Wards, Consecration, and some Relics can stop merges.',task:'Run the safe Demon merge demonstration.',check:()=>mergeShown,helper:demonstrateMerge,helperLabel:'Show Merge Demo'},

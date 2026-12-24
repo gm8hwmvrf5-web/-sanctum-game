@@ -10,30 +10,16 @@
   const modal=document.getElementById('rogueChoiceModal');
   const grid=document.getElementById('rogueChoiceGrid');
   const title=document.getElementById('rogueChoiceTitle');
-  const tabs=document.getElementById('layoutRoomNav');
-  if(!app||!board||!modal||!grid||!title||!tabs)return;
+  if(!app||!board||!modal||!grid||!title)return;
 
   app.classList.add('layoutPhase4');
   const state=()=>typeof S!=='undefined'&&S&&typeof S==='object'?S:null;
   const hasRun=()=>!!state()?.started&&!!state()?.rogue?.enabled;
   const floor=()=>hasRun()?Math.max(1,Math.floor(Number(state().rogue.floor)||1)):null;
-  const roomNames=['gateway','hall','chapel','crypt','boss'];
   const routeLabels={
     battle:'Standard Battle',elite:'Elite Procession',swarm:'Hellgate Swarm',
     sanctuary:'Ruined Sanctuary',boss:'Boss Gate',repository:'Sinking Repository'
   };
-
-  const passage=document.createElement('div');
-  passage.id='layoutPassagePlaque';
-  passage.className='layoutPassagePlaque';
-  passage.setAttribute('role','status');
-  passage.setAttribute('aria-live','off');
-  const passageOverline=document.createElement('small');
-  passageOverline.id='layoutPassageFloor';
-  const passageName=document.createElement('strong');
-  passageName.id='layoutPassageName';
-  passage.append(passageOverline,passageName);
-  tabs.insertAdjacentElement('afterend',passage);
 
   // A purely visual cinematic, always click-through: it never pauses a turn,
   // captures input, or delays the route's real multiplayer state transition.
@@ -149,43 +135,25 @@
     startTravel(chosen.toUpperCase());
   },true);
 
-  function focusRoom(index){
-    const nav=document.getElementById('layoutRoomNav');
-    const button=nav?.querySelector('#layoutRoomTab'+index);
-    if(!button)return;
-    // The Phase 1 tabs update the actual focus/ARIA room view, not game S.
-    if(board.dataset.focusedRoom!==roomNames[index])button.click();
-  }
   function syncScene(){
     const currentFloor=floor();
     const run=hasRun();
     if(!run){
       lastFloor=null;
       app.removeAttribute('data-layout-node');
-      passage.hidden=true;
       return;
     }
     const r=state().rogue;
     const kind=String(r.nodeType||'battle').toLowerCase();
     const current=Object.prototype.hasOwnProperty.call(routeLabels,kind)?kind:'battle';
     if(app.dataset.layoutNode!==current)app.dataset.layoutNode=current;
-    const cyc=Math.max(1,Math.floor(Number(r.cycle)||1));
-    const act=Math.max(1,Math.floor(Number(r.act)||1));
-    const progress='CYCLE '+cyc+' · ACT '+act+' · FLOOR '+currentFloor;
-    const label=routeLabels[current].toUpperCase();
-    if(passageOverline.textContent!==progress)passageOverline.textContent=progress;
-    if(passageName.textContent!==label)passageName.textContent=label;
-    if(passage.hidden)passage.hidden=false;
     if(lastFloor===null){
       lastFloor=currentFloor;
-      // Loading directly into a boss floor should show the boss chamber.
-      focusRoom(r.bossFloor||current==='boss'?4:0);
       return;
     }
     if(currentFloor!==lastFloor){
       const previous=lastFloor;
       lastFloor=currentFloor;
-      focusRoom(r.bossFloor||current==='boss'?4:0);
       // Trigger a visual walkthrough even for other multiplayer clients.
       // A locally chosen door may already be animating; do not restart it.
       if(!traveling&&currentFloor>previous)

@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-<title>Sanctum of the Damned — Roguelite Edition</title>
+<title>Sanctum of the Damned — Cathedral Board</title>
 <meta name="theme-color" content="#160b0b" />
-<meta name="description" content="Single-file roguelite edition of Sanctum of the Damned, preserving the original board, cards, artwork, and combat systems." />
+<meta name="description" content="Defend the altar in Sanctum of the Damned, a cooperative Gothic roguelite." />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Sanctum" />
@@ -51,23 +51,15 @@
 <link rel="stylesheet" href="./src/styles/main-gothic-background.css?v=clean95">
 <link rel="stylesheet" href="./src/styles/centered-popups.css?v=clean106">
 <link rel="stylesheet" href="./src/styles/ritual-power-readout.css?v=clean97">
-<link rel="stylesheet" href="./src/styles/room-energy-borders.css?v=clean98">
 <link rel="stylesheet" href="./src/styles/tutorial-mechanics.css?v=clean105">
-<link rel="stylesheet" href="./src/styles/turn-timer-gothic.css?v=clean140">
 <link rel="stylesheet" href="./src/styles/active-relics.css?v=clean119">
-<link rel="stylesheet" href="./src/styles/mana-gothic.css?v=clean141">
-<link rel="stylesheet" href="./src/styles/altar-gothic.css?v=clean141">
-<link rel="stylesheet" href="./src/styles/defeat-counter-gothic.css?v=clean134">
-<link rel="stylesheet" href="./src/styles/layout-phase1.css?v=phase1-2">
-<link rel="stylesheet" href="./src/styles/layout-phase2.css?v=layout-6">
 <link rel="stylesheet" href="./src/styles/layout-phase3.css?v=phase3-1">
 <link rel="stylesheet" href="./src/styles/layout-phase4.css?v=layout-6">
-<link rel="stylesheet" href="./src/styles/layout-phase5.css?v=layout-6">
-<link rel="stylesheet" href="./src/styles/layout-hud-correction.css?v=layout-6">
+<link rel="stylesheet" href="./src/styles/cathedral.css?v=1">
 </head>
 <body>
 <div id="gameStatusToast" class="gameStatusToast hidden" role="status" aria-live="polite"></div>
-<div class="app">
+<div class="app cathedral">
 
   <section class="board" id="boardSection">
     <div class="room gateway"><h3>GATEWAY</h3><div class="roomMeta" id="roomMeta0"><div class="cap">Maximum 4 Demons</div></div><div class="demons" id="room0"></div><div class="roomEnergyFrame" aria-hidden="true"></div></div>
@@ -78,6 +70,8 @@
   </section>
 
   <section class="stats compactRunStats" id="topStatusBar">
+    <div class="wordmark"><span class="seal" aria-hidden="true"></span><span>Sanctum<small>of the Damned</small></span></div>
+    <button type="button" id="boardMenu" aria-label="Open game menu"><svg width="22" height="18" viewBox="0 0 22 18" aria-hidden="true"><path stroke="currentColor" stroke-width="1.5" d="M1 2h20M1 9h20M1 16h20"/></svg></button>
     <div class="stat runProgressStat" aria-label="Passage, Act, Floor and Round">
       <div class="runProgressPair">
         <span class="runProgressChunk"><em>PASSAGE</em><strong id="roguePassage">1 / 5</strong></span>
@@ -131,6 +125,7 @@
   </section>
 
   <section class="panel handPanel" id="handPanel">
+    <button type="button" id="openRites" aria-haspopup="dialog">Rituals</button>
     <div id="handContent">Start a new game to draw your Priest hand.</div>
   </section>
 
@@ -177,11 +172,21 @@
   </div>
 </div>
 
+<dialog id="inspectSheet" aria-labelledby="inspectTitle">
+  <button type="button" id="closeSheet" aria-label="Close details">×</button>
+  <div id="inspectBody"></div>
+</dialog>
 <div class="modal" id="setupModal">
-  <div class="modalbox"><h2>Begin the Exorcism</h2><p>Play solo or with up to four players. Each player chooses a different priest.</p>
-    <div class="setupOptionsRow"><label>Players: <select id="playerCount"><option>1</option><option>2</option><option>3</option><option>4</option></select></label><label>Turn Timer: <select id="turnTimerSelect" aria-label="Turn timer length"><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60" selected>60 seconds</option><option value="75">75 seconds</option><option value="90">90 seconds</option><option value="105">105 seconds</option><option value="120">2 minutes</option></select></label></div>
+  <div class="frontispiece">
+    <div class="coverMark" aria-hidden="true"></div>
+    <h1>Sanctum<small>of the Damned</small></h1>
+    <div class="rule" aria-hidden="true">✦</div>
+    <p>Hold the altar against the legions of Hell.</p>
+  </div>
+  <div class="modalbox"><h2>New Run</h2><p>Choose a unique priest for each player.</p>
+    <div class="setupOptionsRow"><label>Players <select id="playerCount"><option>1</option><option>2</option><option>3</option><option>4</option></select></label><label>Turn timer <select id="turnTimerSelect" aria-label="Turn timer length"><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60" selected>60 seconds</option><option value="75">75 seconds</option><option value="90">90 seconds</option><option value="105">105 seconds</option><option value="120">2 minutes</option></select></label></div>
     <div class="difficultySetupRow">
-<label for="difficultySetupSelect">Difficulty:
+<label for="difficultySetupSelect">Difficulty
   <select id="difficultySetupSelect" aria-label="Difficulty for new game">
     <option value="easy">Easy — 5% less each round</option>
     <option value="standard" selected>Standard — current balance</option>
@@ -194,7 +199,7 @@
     <div class="setupgrid" id="setupPlayers"></div>
     <div class="notice">Each player starts with 4 Priest cards. Solo begins with 1 Demon in the Gateway; 2–4 players begin with 2.</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn green" id="startBtn" style="flex:1">Start Game</button>
+      <button class="btn green" id="startBtn" style="flex:1">Begin descent</button>
       <button class="btn hidden" id="setupCancelBtn" style="flex:1">Cancel</button>
     </div>
   </div>
@@ -505,8 +510,8 @@
 <script src="./src/js/25-font-settings.js?v=clean23"></script>
 <script src="./src/js/30-roguelite.js?v=layout-6"></script>
 <script src="./src/js/35-difficulty.js?v=clean70"></script>
-<script src="./src/js/40-priest-ui.js?v=layout-6"></script>
-<script src="./src/js/50-mobile.js?v=layout-6"></script>
+<script src="./src/js/40-priest-ui.js?v=cathedral1"></script>
+<script src="./src/js/50-mobile.js?v=cathedral1"></script>
 <script src="./src/js/60-multiplayer.js?v=clean99"></script>
 <script src="./src/js/70-multiplayer-patches.js?v=clean40"></script>
 <script src="./src/js/80-wards.js?v=clean83"></script>
@@ -517,11 +522,8 @@
 <script src="./src/js/89-laws-damnation.js?v=clean136"></script>
 <script src="./src/js/90-aspect-ratio.js?v=clean87"></script>
 <script src="./src/js/92-active-relics.js?v=clean119"></script>
-<script src="./src/js/95-layout-phase1.js?v=layout-6"></script>
-<script src="./src/js/96-layout-phase2.js?v=layout-6"></script>
-<script src="./src/js/97-layout-phase3.js?v=layout-6"></script>
-<script src="./src/js/98-layout-phase4.js?v=layout-6"></script>
-<script src="./src/js/99-layout-phase5.js?v=layout-6"></script>
-<script src="./src/js/101-layout-hud-correction.js?v=layout-6"></script>
+<script src="./src/js/97-layout-phase3.js?v=cathedral1"></script>
+<script src="./src/js/98-layout-phase4.js?v=cathedral1"></script>
+<script src="./src/js/cathedral.js?v=1"></script>
 </body>
 </html>

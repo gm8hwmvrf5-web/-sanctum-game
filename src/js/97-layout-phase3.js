@@ -8,7 +8,7 @@
  */
 (()=>{
  'use strict';
- const app=document.querySelector('body > .app.layoutPhase2');
+ const app=document.querySelector('body > .app.cathedral');
  if(!app||typeof CHARACTERS==='undefined'||typeof startGame!=='function')return;
  app.classList.add('layoutPhase3');
  const VERSION=1;

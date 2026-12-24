@@ -1,35 +1,3 @@
-/* Clean rebuild module: iPhone/mobile presentation and PWA. Original execution order preserved. */
-
-// The redesign sizes the viewport and Rituals with CSS. Refit only visible
-// hand titles and batch measurements so each pass needs one layout.
-(()=>{
-  'use strict';
-  let pending=false;
-  function fitTitles(){
-    pending=false;
-    const titles=[...document.querySelectorAll(
-      '#handContent .cardDescription h4'
-    )];
-    for(const title of titles)title.style.removeProperty('font-size');
-    const changes=[];
-    for(const title of titles){
-      const width=title.clientWidth;
-      if(!width||title.scrollWidth<=width)continue;
-      const size=parseFloat(getComputedStyle(title).fontSize);
-      changes.push([title,Math.max(8,size*width/title.scrollWidth)]);
-    }
-    for(const [title,size] of changes)title.style.setProperty('font-size',size+'px','important');
-  }
-  function schedule(){
-    if(pending)return;
-    pending=true;
-    requestAnimationFrame(fitTitles);
-  }
-  document.addEventListener('sanctumhandchange',schedule);
-  window.addEventListener('resize',schedule);
-  schedule();
-})();
-
 // Drive the hourglass from the game timer, including pause and resume.
 // No separate clock is needed while idle or in the setup screen.
 (()=>{
